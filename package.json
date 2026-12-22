@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler pages dev public --ai AI",
-    "deploy": "wrangler pages deploy public --project-name autoadrian",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
     "db:local": "wrangler d1 execute autoadrian-db --local --file=database/schema.sql",
     "db:remote": "wrangler d1 execute autoadrian-db --remote --file=database/schema.sql"
   },

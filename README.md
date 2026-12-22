@@ -1,57 +1,56 @@
 # AutoAdrian
 
-Sito vetrina italiano per AutoAdrian, concessionario di auto usate ricontrollate e sistemate prima della vendita. Il progetto usa Cloudflare Pages Functions, D1 e Workers AI; il repository può essere collegato a GitHub e distribuito da Cloudflare.
+Sito vetrina italiano per AutoAdrian, concessionario di auto usate ricontrollate e sistemate prima della vendita. Il progetto usa Cloudflare Workers Static Assets, D1 e Workers AI ed è predisposto per Workers Builds con deploy `npx wrangler deploy` dal repository GitHub.
 
-## Cosa c’è nel progetto
+## Struttura
 
-- `public/`: sito responsive, catalogo, filtri e contenuti.
-- `functions/`: API per catalogo, gestione annunci, login gestori e compilazione AI.
-- `database/schema.sql`: schema del database annunci.
-- `wrangler.toml`: configurazione Cloudflare Pages, D1 e Workers AI.
+- `public/`: sito responsive, catalogo, filtri, immagini e intestazioni di sicurezza.
+- `worker.js`: entry point Cloudflare Worker e instradamento delle API.
+- `functions/`: funzioni API per catalogo, annunci, accesso gestori e AI.
+- `database/schema.sql`: schema del database D1.
+- `wrangler.toml`: entry point, asset statici e binding Cloudflare.
 
-Gli annunci inseriti dal pannello vengono pubblicati nel database D1 condiviso. L’accesso gestori usa password salvata come secret Cloudflare e cookie di sessione firmato, HttpOnly e SameSite Strict. L’AI gira in Workers AI e riceve solo il testo fornito nel pannello; restituisce una bozza che va controllata e salvata dal gestore.
+Gli annunci inseriti dal pannello vengono pubblicati nel database D1 condiviso. L’accesso gestori usa password salvata come secret Cloudflare e cookie di sessione firmato, HttpOnly e SameSite Strict. L’AI gira in Workers AI e restituisce una bozza da controllare e salvare dal gestore.
 
-## Pubblicare con GitHub e Cloudflare Pages
+## Deploy da GitHub con Cloudflare Workers Builds
 
-1. Crea un repository GitHub e carica tutti i file di questo progetto.
-2. Nel dashboard Cloudflare apri **Workers & Pages → Create → Pages → Connect to Git** e scegli il repository.
-3. Imposta il comando di build vuoto e la directory di output `public`, quindi crea il progetto Pages.
-4. Crea un database D1 con il nome `autoadrian-db`. Copia il suo ID nel campo `database_id` di `wrangler.toml` al posto del testo segnaposto `00000000-0000-0000-0000-000000000000`.
-5. In **Workers & Pages → AutoAdrian → Settings → Bindings**, controlla che il binding D1 sia `DB` e punti al database creato; aggiungi il binding Workers AI `AI` se non risulta già presente dalla configurazione Wrangler.
-6. In **Settings → Variables and Secrets**, aggiungi i secrets `ADMIN_PASSWORD` e `ADMIN_SESSION_SECRET`. Usa password e stringa casuale lunghe; non inserirle mai in GitHub o nei file pubblici.
-7. Esegui lo schema sul database remoto: `npm install`, poi `npm run db:remote`. Per il comando remoto usa un terminale autenticato a Cloudflare con `npx wrangler login`.
-8. Esegui un nuovo deploy da Cloudflare. Da quel momento l’area gestori usa D1 e Workers AI.
+1. Crea un repository GitHub e carica tutti i file del progetto.
+2. Nel dashboard Cloudflare apri **Workers & Pages → Create → Connect to Git** e collega il repository come Worker.
+3. Lascia il comando di build vuoto e il deploy command `npx wrangler deploy`. `wrangler.toml` indica già entry point `worker.js` e cartella degli asset `public`.
+4. Crea il database D1 `autoadrian-db` e sostituisci in `wrangler.toml` il valore segnaposto `00000000-0000-0000-0000-000000000000` con il suo ID.
+5. In **Settings → Bindings**, controlla il binding D1 `DB` e Workers AI `AI`. Il binding AI è impostato per usare il servizio remoto anche in sviluppo locale.
+6. In **Settings → Variables and Secrets**, aggiungi i secrets `ADMIN_PASSWORD` e `ADMIN_SESSION_SECRET`. Usa valori lunghi e casuali; non inserirli mai nel repository.
+7. Esegui lo schema remoto: dal terminale installa le dipendenze, autentica Wrangler e applica il file SQL:
 
-Cloudflare Pages ricostruisce il sito quando fai push sul branch di produzione collegato. Per preview e produzione configura entrambi gli ambienti con i binding e secrets corretti. Dopo il primo deploy puoi aggiungere il dominio in **Custom domains** nelle impostazioni del progetto Pages.
+   ```powershell
+   npm install
+   npx wrangler login
+   npm run db:remote
+   ```
+
+8. Avvia il deploy. Dopo la prima pubblicazione puoi associare il dominio dal dashboard Worker.
+
+Workers Builds distribuisce automaticamente i push sul branch di produzione collegato e fornisce URL di anteprima per le pull request.
 
 ## Sviluppo locale
 
-Installa Node.js, poi esegui:
+Crea un database D1 con `npx wrangler d1 create autoadrian-db`, inserisci il database ID in `wrangler.toml`, poi copia `.dev.vars.example` in `.dev.vars` e imposta password e secret locali. `.dev.vars` è escluso da Git.
 
 ```powershell
 npm install
-npx wrangler login
-npx wrangler d1 create autoadrian-db
-```
-
-Copia l’ID database stampato da Wrangler dentro `wrangler.toml`. Crea `.dev.vars` copiando `.dev.vars.example`, e sostituisci i valori di password e secret con valori locali. `.dev.vars` è escluso da Git.
-
-Per inizializzare il database locale e avviare:
-
-```powershell
 npm run db:local
 npm run dev
 ```
 
-Workers AI usa il binding Cloudflare anche nello sviluppo locale e può consumare la quota dell’account.
+Workers AI usa il binding Cloudflare anche in sviluppo locale e può consumare la quota dell’account.
 
 ## Prima della pubblicazione ufficiale
 
 - Inserisci le auto vere dall’area gestori dopo aver configurato D1. Gli annunci di esempio compaiono solo aprendo il file HTML direttamente dal computer; il sito pubblicato non mostra stock inventato.
-- Inserisci email, telefono, indirizzo, orari, social e dati aziendali reali: i recapiti presenti nel design sono ancora generici.
-- Controlla prezzi, descrizioni, condizioni e immagini di ogni annuncio. La bozza AI non certifica l’esattezza dei dati.
-- Aggiorna privacy, cookie, dati legali e dominio con le informazioni del concessionario.
+- Completa telefono, email, indirizzo, orari, social, dominio e dati aziendali. Il testo in pagina segnala ancora che i recapiti vanno inseriti.
+- Controlla prezzi, descrizioni, condizioni e immagini di ogni annuncio. La bozza AI non verifica che i dati siano corretti.
+- Aggiungi i testi privacy e gli altri dati legali reali dell’attività.
 
 ## Configurazione e sicurezza
 
-Il sito non contiene credenziali. Il backend rifiuta modifiche senza sessione valida, limita e valida i campi principali e accetta URL immagini HTTPS. Non esiste un account separato per ogni gestore: la password configurata vale per il pannello condiviso. Per pubblicazione aziendale, proteggi ulteriormente il login con Cloudflare Turnstile o rate limiting se il pannello viene esposto pubblicamente.
+Il repository non contiene credenziali. Il backend rifiuta modifiche senza sessione valida, valida i campi principali e accetta URL immagini HTTPS. La stessa password è condivisa dai gestori: non esistono account individuali. Per un pannello esposto pubblicamente, aggiungi rate limiting o Cloudflare Turnstile al login.

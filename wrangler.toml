@@ -1,6 +1,6 @@
 name = "autoadrian-site"
+main = "worker.js"
 compatibility_date = "2026-12-22"
-pages_build_output_dir = "./public"
 
 # Crea il database D1 e incolla qui il relativo database_id.
 [[d1_databases]]
@@ -11,6 +11,12 @@ migrations_dir = "database/migrations"
 
 [ai]
 binding = "AI"
+remote = true
 
 [vars]
 AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api", "/api/*"]

@@ -16,8 +16,8 @@ Gli annunci inseriti dal pannello vengono pubblicati nel database D1 condiviso. 
 
 1. Crea un repository GitHub e carica tutti i file del progetto.
 2. Nel dashboard Cloudflare apri **Workers & Pages → Create → Connect to Git** e collega il repository come Worker.
-3. Lascia il comando di build vuoto e il deploy command `npx wrangler deploy`. `wrangler.toml` indica già entry point `worker.js` e cartella degli asset `public`.
-4. Crea il database D1 `autoadrian-db` e sostituisci in `wrangler.toml` il valore segnaposto `00000000-0000-0000-0000-000000000000` con il suo ID.
+3. Usa il nome Worker `autoadriannuovosito`, lascia il comando di build vuoto e il deploy command `npx wrangler deploy`. `wrangler.toml` indica già entry point `worker.js` e cartella degli asset `public`.
+4. Crea o apri il database D1 `autoadrian-db` e sostituisci in `wrangler.toml` il valore segnaposto `00000000-0000-0000-0000-000000000000` con il suo ID reale. Senza questa sostituzione il deploy fallisce perché Cloudflare cerca letteralmente il database con ID tutto zero.
 5. In **Settings → Bindings**, controlla il binding D1 `DB` e Workers AI `AI`. Il binding AI è impostato per usare il servizio remoto anche in sviluppo locale.
 6. In **Settings → Variables and Secrets**, aggiungi i secrets `ADMIN_PASSWORD` e `ADMIN_SESSION_SECRET`. Usa valori lunghi e casuali; non inserirli mai nel repository.
 7. Esegui lo schema remoto: dal terminale installa le dipendenze, autentica Wrangler e applica il file SQL:

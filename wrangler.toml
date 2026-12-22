@@ -1,0 +1,16 @@
+name = "autoadrian-site"
+compatibility_date = "2026-12-22"
+pages_build_output_dir = "./public"
+
+# Crea il database D1 e incolla qui il relativo database_id.
+[[d1_databases]]
+binding = "DB"
+database_name = "autoadrian-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "database/migrations"
+
+[ai]
+binding = "AI"
+
+[vars]
+AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"

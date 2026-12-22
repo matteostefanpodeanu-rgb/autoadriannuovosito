@@ -1,0 +1,21 @@
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS cars (
+  id TEXT PRIMARY KEY,
+  brand TEXT NOT NULL,
+  model TEXT NOT NULL,
+  price INTEGER NOT NULL CHECK (price >= 0),
+  year INTEGER NOT NULL CHECK (year BETWEEN 1950 AND 2100),
+  km INTEGER NOT NULL CHECK (km >= 0),
+  fuel TEXT NOT NULL,
+  gear TEXT NOT NULL,
+  category TEXT NOT NULL,
+  image TEXT NOT NULL DEFAULT '',
+  description TEXT NOT NULL DEFAULT '',
+  tag TEXT NOT NULL DEFAULT 'AUTOADRIAN',
+  status TEXT NOT NULL DEFAULT 'published' CHECK (status IN ('draft', 'published')),
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS cars_public_listing ON cars(status, created_at DESC);

@@ -2,6 +2,7 @@ import * as session from './functions/api/session.js';
 import * as cars from './functions/api/cars.js';
 import * as carById from './functions/api/cars/[id].js';
 import * as assist from './functions/api/assist.js';
+import * as settings from './functions/api/settings.js';
 
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
@@ -14,6 +15,7 @@ export default {
     if (url.pathname === '/api/session') handlers = session;
     else if (url.pathname === '/api/cars') handlers = cars;
     else if (url.pathname === '/api/assist') handlers = assist;
+    else if (url.pathname === '/api/settings') handlers = settings;
     else {
       const match = url.pathname.match(/^\/api\/cars\/([^/]+)$/);
       if (match) {

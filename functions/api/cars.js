@@ -1,7 +1,7 @@
 import { isAdmin } from '../_shared/auth.js';
 
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
-const fields = ['brand', 'model', 'price', 'year', 'km', 'fuel', 'gear', 'category', 'image', 'description'];
+const fields = ['brand', 'model', 'price', 'year', 'km', 'fuel', 'gear', 'category', 'image', 'description', 'work_notes'];
 
 function normalize(input) {
   const car = {};
@@ -13,16 +13,18 @@ function normalize(input) {
   car.category = String(car.category || '').slice(0, 40);
   car.image = String(car.image || '').slice(0, 1500);
   car.description = String(car.description || '').slice(0, 2000);
+  car.work_notes = String(car.work_notes || '').slice(0, 2000);
   car.price = Number(car.price); car.year = Number(car.year); car.km = Number(car.km);
   if (!car.brand || !car.model || !Number.isInteger(car.price) || car.price < 0 || !Number.isInteger(car.year) || car.year < 1950 || car.year > 2100 || !Number.isInteger(car.km) || car.km < 0 || !car.fuel || !car.gear || !car.category) return null;
   if (car.image && !/^https:\/\//i.test(car.image)) return null;
   return car;
 }
 
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ request, env }) {
   if (!env.DB) return json({ error: 'Database D1 non configurato.' }, 503);
-  const { results } = await env.DB.prepare('SELECT id, brand, model, price, year, km, fuel, gear, category, image, description, tag FROM cars WHERE status = ? ORDER BY created_at DESC').bind('published').all();
-  return json(results);
+  const admin = await isAdmin(request, env);
+  const { results } = await env.DB.prepare('SELECT id, brand, model, price, year, km, fuel, gear, category, image, description, work_notes, tag, status FROM cars WHERE status = ? OR ? = 1 ORDER BY created_at DESC').bind('published', admin ? 1 : 0).all();
+  return json(admin ? results : results.map(({ work_notes, ...car }) => car));
 }
 
 export async function onRequestPost({ request, env }) {
@@ -34,6 +36,7 @@ export async function onRequestPost({ request, env }) {
   if (!car) return json({ error: 'Controlla i campi obbligatori e l’URL della foto (deve iniziare con https://).' }, 400);
   car.id = crypto.randomUUID();
   car.tag = 'RICONTROLLATA AUTOADRIAN';
-  await env.DB.prepare('INSERT INTO cars (id, brand, model, price, year, km, fuel, gear, category, image, description, tag, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(car.id, car.brand, car.model, car.price, car.year, car.km, car.fuel, car.gear, car.category, car.image, car.description, car.tag, 'published').run();
+  car.status = input.status === 'draft' ? 'draft' : 'published';
+  await env.DB.prepare('INSERT INTO cars (id, brand, model, price, year, km, fuel, gear, category, image, description, work_notes, tag, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(car.id, car.brand, car.model, car.price, car.year, car.km, car.fuel, car.gear, car.category, car.image, car.description, car.work_notes, car.tag, car.status).run();
   return json(car, 201);
 }

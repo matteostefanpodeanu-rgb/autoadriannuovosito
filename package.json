@@ -7,7 +7,9 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "db:local": "wrangler d1 execute autoadrian-db --local --file=database/schema.sql",
-    "db:remote": "wrangler d1 execute autoadrian-db --remote --file=database/schema.sql"
+    "db:remote": "wrangler d1 execute autoadrian-db --remote --file=database/schema.sql",
+    "db:migrate:local": "wrangler d1 execute autoadrian-db --local --file=database/migrations/0002_work_notes.sql",
+    "db:migrate:remote": "wrangler d1 execute autoadrian-db --remote --file=database/migrations/0002_work_notes.sql"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"

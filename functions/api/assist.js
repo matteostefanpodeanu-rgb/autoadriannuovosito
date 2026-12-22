@@ -15,11 +15,18 @@ const schema = {
 const siteSchema = {
   type: 'object', additionalProperties: false,
   properties: {
-    hero_kicker: { type: 'string' }, hero_title: { type: 'string' }, hero_accent: { type: 'string' }, hero_description: { type: 'string' },
+    nav_cars: { type: 'string' }, nav_about: { type: 'string' }, nav_contact: { type: 'string' },
+    hero_kicker: { type: 'string' }, hero_title: { type: 'string' }, hero_accent: { type: 'string' }, hero_description: { type: 'string' }, hero_card_label: { type: 'string' }, hero_card_title: { type: 'string' }, hero_card_link: { type: 'string' }, hero_caption_left: { type: 'string' }, hero_caption_right: { type: 'string' }, hero_side_note: { type: 'string' },
+    inventory_kicker: { type: 'string' }, inventory_title: { type: 'string' }, inventory_accent: { type: 'string' }, inventory_link: { type: 'string' }, manifesto_kicker: { type: 'string' }, manifesto_image_caption: { type: 'string' }, manifesto_link: { type: 'string' },
     about_title: { type: 'string' }, about_accent: { type: 'string' }, about_text: { type: 'string' }, about_point_1: { type: 'string' }, about_point_2: { type: 'string' }, about_point_3: { type: 'string' },
-    contact_title: { type: 'string' }, contact_text: { type: 'string' }, seo_title: { type: 'string' }, seo_description: { type: 'string' }
+    contact_kicker: { type: 'string' }, contact_title: { type: 'string' }, contact_text: { type: 'string' }, contact_button: { type: 'string' }, footer_text: { type: 'string' }, seo_title: { type: 'string' }, seo_description: { type: 'string' }, og_title: { type: 'string' }, og_description: { type: 'string' }
   },
-  required: ['hero_kicker','hero_title','hero_accent','hero_description','about_title','about_accent','about_text','about_point_1','about_point_2','about_point_3','contact_title','contact_text','seo_title','seo_description']
+  required: ['nav_cars','nav_about','nav_contact','hero_kicker','hero_title','hero_accent','hero_description','hero_card_label','hero_card_title','hero_card_link','hero_caption_left','hero_caption_right','hero_side_note','inventory_kicker','inventory_title','inventory_accent','inventory_link','manifesto_kicker','manifesto_image_caption','manifesto_link','about_title','about_accent','about_text','about_point_1','about_point_2','about_point_3','contact_kicker','contact_title','contact_text','contact_button','footer_text','seo_title','seo_description','og_title','og_description']
+};
+const seoSchema = {
+  type: 'object', additionalProperties: false,
+  properties: { seo_title: { type: 'string' }, seo_description: { type: 'string' }, og_title: { type: 'string' }, og_description: { type: 'string' }, keywords: { type: 'array', items: { type: 'string' } }, improvements: { type: 'array', items: { type: 'string' } } },
+  required: ['seo_title','seo_description','og_title','og_description','keywords','improvements']
 };
 
 export async function onRequestPost({ request, env }) {
@@ -27,21 +34,30 @@ export async function onRequestPost({ request, env }) {
   if (!env.AI) return json({ error: 'Workers AI non è collegato al progetto Cloudflare.' }, 503);
   let input;
   try { input = await request.json(); } catch { return json({ error: 'Richiesta non valida.' }, 400); }
-  const mode = input.mode === 'site' ? 'site' : 'car';
+  const allowedModes = ['car', 'site', 'seo', 'optimize-car'];
+  const mode = allowedModes.includes(input.mode) ? input.mode : 'car';
   const text = typeof input.description === 'string' ? input.description.trim().slice(0, 4000) : '';
   if (text.length < 10) return json({ error: 'Aggiungi almeno qualche dettaglio prima di chiedere la bozza AI.' }, 400);
-  const responseSchema = mode === 'site' ? siteSchema : schema;
+  const responseSchema = mode === 'site' ? siteSchema : mode === 'seo' ? seoSchema : schema;
   const systemPrompt = mode === 'site'
-    ? 'Sei il direttore creativo e copywriter di AutoAdrian, concessionario italiano di auto usate ricontrollate e sistemate. Scrivi in italiano, con tono premium ma concreto. Usa solo affermazioni supportate dalle informazioni fornite. Non inventare anni di attività, recensioni, garanzie, prezzi, indirizzi o promesse. Restituisci testi brevi, chiari e adatti alla homepage, con SEO naturale.'
-    : 'Sei l’assistente redazionale di AutoAdrian, concessionario italiano di auto usate ricontrollate e sistemate. Estrai solo informazioni esplicite nel testo. Non inventare prezzo, anno, chilometri o caratteristiche. Per dati numerici non presenti usa 0, per campi testuali mancanti usa Non specificato o stringa vuota. La descrizione pubblica e le note di verifica/lavori devono restare separate e basarsi solo sul testo fornito.';
+    ? 'Sei il direttore creativo e copywriter di AutoAdrian, concessionario italiano di auto usate ricontrollate e sistemate. Migliora i contenuti correnti della vetrina in base alla richiesta del gestore. Mantieni i dati attuali che non devono cambiare. Scrivi in italiano, con tono premium ma concreto. Non inventare anni di attività, recensioni, garanzie, prezzi, indirizzi o promesse. Restituisci contenuti brevi e coerenti per tutte le sezioni, con SEO naturale.'
+    : mode === 'seo'
+      ? 'Sei un consulente SEO locale per AutoAdrian, concessionario di auto usate ricontrollate e sistemate. Genera titolo e descrizioni SEO naturali, concise e utili. Usa i contatti e la località solo se forniti. Non inventare città, recensioni, garanzie o numeri. Elenca parole chiave e suggerimenti come proposte, senza promettere posizionamenti.'
+      : mode === 'optimize-car'
+        ? 'Sei l’editor degli annunci AutoAdrian. Migliora l’annuncio esistente rispettando i dati forniti e la richiesta. Mantieni i dati tecnici e il prezzo se non viene chiesto esplicitamente di cambiarli. Non inventare dotazioni, interventi, condizioni o specifiche. Se manca un dato numerico usa 0; per alimentazione, cambio o categoria usa Non specificato o Altro.'
+        : 'Sei l’assistente redazionale di AutoAdrian, concessionario italiano di auto usate ricontrollate e sistemate. Estrai solo informazioni esplicite nel testo. Non inventare prezzo, anno, chilometri o caratteristiche. Per dati numerici non presenti usa 0, per campi testuali mancanti usa Non specificato o stringa vuota. La descrizione pubblica e le note di verifica/lavori devono restare separate e basarsi solo sul testo fornito.';
+  let userContent = text;
+  if (mode === 'site' && input.current && typeof input.current === 'object') userContent = `Richiesta: ${text}\n\nContenuti correnti da migliorare e preservare quando non è richiesta una modifica:\n${JSON.stringify(input.current).slice(0, 9000)}`;
+  if (mode === 'seo' && input.current && typeof input.current === 'object') userContent = `Richiesta SEO: ${text}\n\nSito e dati aziendali correnti:\n${JSON.stringify(input.current).slice(0, 5000)}`;
+  if (mode === 'optimize-car' && input.car && typeof input.car === 'object') userContent = `Richiesta del gestore: ${text}\n\nDati attuali dell’annuncio da rispettare:\n${JSON.stringify(input.car).slice(0, 3000)}`;
   try {
     const result = await env.AI.run(env.AI_MODEL || '@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
       messages: [
         { role: 'system', content: systemPrompt },
-        { role: 'user', content: text }
+        { role: 'user', content: userContent }
       ],
       response_format: { type: 'json_schema', json_schema: responseSchema },
-      max_tokens: mode === 'site' ? 1000 : 500
+      max_tokens: mode === 'site' ? 1800 : mode === 'seo' ? 700 : 800
     });
     if (!result?.response || typeof result.response !== 'object') return json({ error: 'L’assistente non ha restituito una bozza valida. Riprova o compila i campi a mano.' }, 502);
     return json(result.response);

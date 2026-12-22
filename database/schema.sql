@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS cars (
   gear TEXT NOT NULL,
   category TEXT NOT NULL,
   image TEXT NOT NULL DEFAULT '',
+  images_json TEXT NOT NULL DEFAULT '[]',
   description TEXT NOT NULL DEFAULT '',
   work_notes TEXT NOT NULL DEFAULT '',
   tag TEXT NOT NULL DEFAULT 'AUTOADRIAN',
@@ -26,3 +27,4 @@ CREATE TABLE IF NOT EXISTS site_settings (
   data TEXT NOT NULL DEFAULT '{}',
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+

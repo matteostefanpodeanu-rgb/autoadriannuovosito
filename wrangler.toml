@@ -2,7 +2,6 @@ name = "autoadriannuovosito"
 main = "worker.js"
 compatibility_date = "2026-12-22"
 
-# Crea il database D1 e incolla qui il relativo database_id.
 [[d1_databases]]
 binding = "DB"
 database_name = "autoadrian-db"

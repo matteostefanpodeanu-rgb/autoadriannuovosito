@@ -1,0 +1,7 @@
+ADMIN_PASSWORD="sostituisci-con-una-password-locale-lunga"
+ADMIN_SESSION_SECRET="genera-una-stringa-casuale-di-almeno-32-caratteri"
+AI_MODEL="@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+GITHUB_OWNER="proprietario-del-repository"
+GITHUB_REPO="nome-del-repository"
+GITHUB_BRANCH="main"
+GITHUB_TOKEN="token-fine-grained-locale"

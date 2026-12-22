@@ -6,7 +6,7 @@ compatibility_date = "2026-12-22"
 [[d1_databases]]
 binding = "DB"
 database_name = "autoadrian-db"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "cfe92aba-5063-4060-a66f-c69ed2445d1e"
 migrations_dir = "database/migrations"
 
 [ai]

@@ -13,8 +13,4 @@
     "db:migrate:gallery:remote": "wrangler d1 execute autoadrian-db --remote --file=database/migrations/0003_car_gallery.sql"
   },
   "devDependencies": { "wrangler": "^4.0.0" }
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> 4b70bf8cc5d377ecf04e56c0f819e6e5084b03ae

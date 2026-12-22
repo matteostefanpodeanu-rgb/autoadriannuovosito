@@ -27,8 +27,4 @@ CREATE TABLE IF NOT EXISTS site_settings (
   data TEXT NOT NULL DEFAULT '{}',
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
-<<<<<<< HEAD
 
-=======
-
->>>>>>> 4b70bf8cc5d377ecf04e56c0f819e6e5084b03ae

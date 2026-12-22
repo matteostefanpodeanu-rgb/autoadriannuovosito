@@ -6,11 +6,7 @@ const seedCars = [
   {id:'c5',brand:'Alfa Romeo',model:'Giulia Veloce',year:2021,km:31500,price:38900,fuel:'Benzina',category:'Berlina',image:'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=85',tag:'AUTOADRIAN',status:'published'},
   {id:'c6',brand:'Tesla',model:'Model 3 Long Range',year:2023,km:22800,price:36900,fuel:'Elettrica',category:'Berlina',image:'https://images.unsplash.com/photo-1560958089-b8a1929cea89?auto=format&fit=crop&w=1200&q=85',tag:'AUTOADRIAN',status:'published'}
 ];
-<<<<<<< HEAD
 const $=selector=>document.querySelector(selector); let cars=[]; let currentFilter='Tutte'; let siteSettings={};
-=======
-const $=selector=>document.querySelector(selector); let cars=[]; let currentFilter='Tutte';
->>>>>>> 4b70bf8cc5d377ecf04e56c0f819e6e5084b03ae
 const euro=value=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(Number(value||0));
 const safe=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 async function getJSON(url){const response=await fetch(url,{credentials:'same-origin',cache:'no-store'});if(!response.ok)throw new Error('Dati non disponibili');return response.json()}
@@ -35,7 +31,6 @@ function applySettings(data){
   const email=$('[data-contact-email]');if(email){email.hidden=!data.email;if(data.email){email.href=`mailto:${data.email}`;const footer=$('[data-footer-email]');if(footer)footer.href=`mailto:${data.email}`}}
   const address=$('[data-contact-address]');if(address)address.hidden=!data.address;
   const hours=$('[data-contact-hours]');if(hours)hours.hidden=!data.opening_hours;
-<<<<<<< HEAD
   const location=$('.contact-location');if(location)location.hidden=!data.address&&!data.opening_hours;
   const instagram=$('[data-contact-instagram]');if(instagram){instagram.hidden=!data.instagram;if(data.instagram){instagram.href=data.instagram;instagram.target='_blank';instagram.rel='noreferrer'}}
   updateWhatsAppState();
@@ -45,21 +40,12 @@ function updateWhatsAppState(){const button=$('#contact-send'),status=$('#whatsa
 function fillContactCars(){const select=$('#contact-car');if(!select)return;const chosen=select.value;select.innerHTML='<option value="">Non ho ancora scelto un’auto</option>'+cars.map(car=>`<option value="${safe(car.id)}">${safe(car.brand)} ${safe(car.model)} · ${car.year}</option>`).join('');if(cars.some(car=>car.id===chosen))select.value=chosen}
 function openWhatsApp(car=null){const phone=whatsappPhone();if(!phone)return false;if(car){const selected=cars.find(item=>`${item.brand} ${item.model}`===car||item.id===car);if(selected)$('#contact-car').value=selected.id}const person=$('#contact-name')?.value.trim();const selectedCar=cars.find(item=>item.id===$('#contact-car')?.value);const question=$('#contact-message')?.value.trim();const lines=['Ciao AutoAdrian!'];if(person)lines.push(`Mi chiamo ${person}.`);if(selectedCar)lines.push(`Ho visto la ${selectedCar.brand} ${selectedCar.model} (${selectedCar.year}), proposta a ${euro(selectedCar.price)}.`);lines.push(question||'Vorrei ricevere maggiori informazioni.');window.open(`https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n\n'))}`,'_blank','noopener,noreferrer');return true}
 async function init(){const settings=await getJSON('/api/settings').catch(()=>null);if(settings)applySettings(settings);try{cars=await getJSON('/api/cars')}catch{cars=location.protocol==='file:'?seedCars:[]}renderCars();fillContactCars();observeReveal()}
-=======
-  const instagram=$('[data-contact-instagram]');if(instagram){instagram.hidden=!data.instagram;if(data.instagram){instagram.href=data.instagram;instagram.target='_blank';instagram.rel='noreferrer'}}
-}
-async function init(){const settings=await getJSON('/api/settings').catch(()=>null);if(settings)applySettings(settings);try{cars=await getJSON('/api/cars')}catch{cars=location.protocol==='file:'?seedCars:[]}renderCars();observeReveal()}
->>>>>>> 4b70bf8cc5d377ecf04e56c0f819e6e5084b03ae
 function observeReveal(){if(!('IntersectionObserver'in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.querySelectorAll('.motion-reveal').forEach(el=>el.classList.add('is-visible'));return}const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target)}}),{threshold:.12,rootMargin:'0px 0px -35px'});document.querySelectorAll('.motion-reveal:not(.is-visible)').forEach(el=>observer.observe(el))}
 $('#filters').addEventListener('click',event=>{const button=event.target.closest('[data-filter]');if(!button)return;currentFilter=button.dataset.filter;document.querySelectorAll('.filter').forEach(item=>item.classList.toggle('active',item===button));renderCars()});
 $('#sort').addEventListener('change',renderCars);
 $('#show-all').addEventListener('click',()=>{currentFilter='Tutte';document.querySelectorAll('.filter').forEach(item=>item.classList.toggle('active',item.dataset.filter==='Tutte'));renderCars()});
-<<<<<<< HEAD
 $('#car-grid').addEventListener('click',event=>{const photo=event.target.closest('[data-photo-index]');if(photo){const card=photo.closest('.car-card'),photos=JSON.parse(photo.dataset.photos),index=Number(photo.dataset.photoIndex);card.querySelector('.car-photo img').src=photos[index];card.querySelectorAll('[data-photo-index]').forEach(dot=>dot.classList.toggle('active',dot===photo));return}const button=event.target.closest('[data-contact]');if(button){if(!openWhatsApp(button.dataset.contact)){const email=document.querySelector('[data-contact-email]')?.getAttribute('href');if(email)location.href=`${email}?subject=${encodeURIComponent('Informazioni auto '+button.dataset.contact)}`;else location.hash='contatti'}}});
 $('#contact-form').addEventListener('submit',event=>{event.preventDefault();if(!openWhatsApp())$('#whatsapp-status').textContent='Il contatto WhatsApp non è ancora configurato.'});
-=======
-$('#car-grid').addEventListener('click',event=>{const photo=event.target.closest('[data-photo-index]');if(photo){const card=photo.closest('.car-card'),photos=JSON.parse(photo.dataset.photos),index=Number(photo.dataset.photoIndex);card.querySelector('.car-photo img').src=photos[index];card.querySelectorAll('[data-photo-index]').forEach(dot=>dot.classList.toggle('active',dot===photo));return}const button=event.target.closest('[data-contact]');if(button){const email=document.querySelector('[data-contact-email]')?.getAttribute('href');if(email)location.href=`${email}?subject=${encodeURIComponent('Informazioni auto '+button.dataset.contact)}`;else location.hash='contatti'}});
->>>>>>> 4b70bf8cc5d377ecf04e56c0f819e6e5084b03ae
 $('#car-grid').addEventListener('error',event=>{if(event.target.matches('img')&&!event.target.dataset.fallback){event.target.dataset.fallback='1';event.target.src='https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=900&q=82'}},true);
 document.querySelectorAll('main>section').forEach(section=>section.classList.add('motion-reveal'));
 document.querySelectorAll('[data-motion]').forEach(section=>section.classList.add('motion-reveal'));

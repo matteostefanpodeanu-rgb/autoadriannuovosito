@@ -14,11 +14,7 @@ const defaults = {
   about_accent: 'sistemate con cura.',
   about_text: 'Ogni auto viene ricontrollata e, quando serve, sistemata prima di entrare in vetrina. Ti raccontiamo con trasparenza il lavoro fatto, così sai cosa stai scegliendo.',
   about_point_1: 'Ricontrollata prima della vendita', about_point_2: 'Sistemata quando serve', about_point_3: 'Storia e condizioni spiegate',
-<<<<<<< HEAD
   contact_kicker: 'PARLIAMONE, SENZA IMPEGNO', contact_title: 'La prossima auto', contact_text: 'Raccontaci cosa stai cercando. Ti aiutiamo a capire se abbiamo l’auto giusta per te.', contact_button: 'Continua su WhatsApp',
-=======
-  contact_kicker: 'IL PROSSIMO CAPITOLO INIZIA QUI', contact_title: 'Pronto a trovare la tua strada?', contact_text: 'Scrivici o vieni a trovarci.', contact_button: 'Esplora le auto',
->>>>>>> 4b70bf8cc5d377ecf04e56c0f819e6e5084b03ae
   phone: '', email: '', address: '', opening_hours: '', instagram: '',
   footer_text: 'Auto usate, ricontrollate, pronte a ripartire.',
   seo_title: 'AutoAdrian — Usate, ricontrollate, pronte a ripartire.',

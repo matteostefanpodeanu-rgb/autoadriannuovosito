@@ -21,10 +21,5 @@ export async function onRequestPost({ request, env }) {
     if (!uploaded.ok) return json({ error: asset.message || `GitHub non ha accettato la foto (${uploaded.status}).` }, 502);
     return json({ url:asset.browser_download_url, name:file.name, size:file.size }, 201);
   } catch (error) { return json({ error:error.message || 'Archivio GitHub non disponibile.' }, 502); }
-<<<<<<< HEAD
 }
 
-=======
-}
-
->>>>>>> 4b70bf8cc5d377ecf04e56c0f819e6e5084b03ae

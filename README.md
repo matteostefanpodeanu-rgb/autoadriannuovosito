@@ -35,8 +35,4 @@ Per locale, configura in `.dev.vars` le credenziali admin e le variabili GitHub.
 
 ## Prima della pubblicazione
 
-<<<<<<< HEAD
 Inserisci immagini e contatti reali, completa privacy e dati legali aziendali. Rivedi sempre i contenuti preparati dall’AI prima di pubblicarli.
-=======
-Inserisci immagini e contatti reali, completa privacy e dati legali aziendali. Rivedi sempre i contenuti preparati dall’AI prima di pubblicarli.
->>>>>>> 4b70bf8cc5d377ecf04e56c0f819e6e5084b03ae

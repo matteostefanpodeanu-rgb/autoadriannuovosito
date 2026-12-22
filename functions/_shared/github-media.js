@@ -31,8 +31,4 @@ export async function deleteGitHubMedia(env, urls) {
     const { response, data } = await readResponse(await fetch(`${base}/releases/assets/${asset.id}`, { method:'DELETE', headers }));
     if (!response.ok && response.status !== 404) throw new Error(data.message || 'Impossibile eliminare una foto da GitHub.');
   }
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> 4b70bf8cc5d377ecf04e56c0f819e6e5084b03ae

@@ -37,8 +37,4 @@ export default {
     }
   }
 };
-<<<<<<< HEAD
 
-=======
-
->>>>>>> 4b70bf8cc5d377ecf04e56c0f819e6e5084b03ae

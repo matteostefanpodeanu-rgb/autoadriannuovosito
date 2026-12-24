@@ -1,6 +1,7 @@
 import { isAdmin } from '../../_shared/auth.js';
 import { deleteGitHubMedia } from '../../_shared/github-media.js';
 import { ensureCarSchema } from '../../_shared/car-schema.js';
+import { makeCarCopy } from '../../_shared/car-copy.js';
 
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 const keys = ['brand', 'model', 'price', 'year', 'km', 'fuel', 'gear', 'category', 'description', 'work_notes'];
@@ -16,6 +17,7 @@ async function removeUnusedMedia(env, candidates, excludeId) {
 function normalize(input) {
   const car = Object.fromEntries(keys.map(key => [key, input?.[key]]));
   for (const key of ['brand', 'model', 'fuel', 'gear', 'category', 'description', 'work_notes']) car[key] = typeof car[key] === 'string' ? car[key].trim() : '';
+  car.gear ||= 'Non specificato'; car.category ||= 'Altro';
   car.price = Number(car.price); car.year = Number(car.year); car.km = Number(car.km);
   const requested = Array.isArray(input?.images) ? input.images : [];
   car.images = [...new Set(requested.filter(value => typeof value === 'string' && (/^https:\/\//i.test(value) || /^\/media\/cars\/[a-f0-9-]+\.(jpg|png|webp|avif)$/i.test(value))))].slice(0, 20);
@@ -35,6 +37,7 @@ export async function onRequestPatch({ request, env, params }) {
   await ensureCarSchema(env.DB);
   const previous = await env.DB.prepare('SELECT id, image, images_json FROM cars WHERE id=?').bind(params.id).first();
   if (!previous) return json({ error: 'Annuncio non trovato.' }, 404);
+  if (!car.description) car.description = await makeCarCopy(env, car);
   car.status = input.status === 'draft' ? 'draft' : 'published';
   const result = await env.DB.prepare("UPDATE cars SET brand=?, model=?, price=?, year=?, km=?, fuel=?, gear=?, category=?, image=?, images_json=?, description=?, work_notes=?, status=?, tag='RICONTROLLATA AUTOADRIANMOTORS', updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(car.brand, car.model, car.price, car.year, car.km, car.fuel, car.gear, car.category, car.image, JSON.stringify(car.images), car.description, car.work_notes, car.status, params.id).run();
   if (result.meta.changes) await removeUnusedMedia(env, parseImages(previous).concat(previous.image || '').filter(url => !car.images.includes(url)), params.id);

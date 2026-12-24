@@ -4,6 +4,7 @@ import { makeCarCopy } from '../_shared/car-copy.js';
 
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 const fields = ['brand', 'model', 'price', 'year', 'km', 'fuel', 'gear', 'category', 'image', 'description', 'work_notes'];
+const validPhoto = value => typeof value === 'string' && value.length <= 1500 && (/^https:\/\//i.test(value) || /^\/media\/cars\/[a-f0-9-]+\.(jpg|png|webp|avif)$/i.test(value) || /^\/api\/media\/[a-f0-9-]{36}$/i.test(value));
 const imagesOf = row => { try { const images = JSON.parse(row.images_json || '[]'); return Array.isArray(images) ? images.filter(value => typeof value === 'string') : []; } catch { return []; } };
 function present(row) { const { images_json, ...car } = row; const images = imagesOf(row); return { ...car, images: images.length ? images : (car.image ? [car.image] : []) }; }
 function normalize(input) {
@@ -14,8 +15,8 @@ function normalize(input) {
   car.description = String(car.description || '').slice(0, 2000); car.work_notes = String(car.work_notes || '').slice(0, 2000);
   car.price = Number(car.price); car.year = Number(car.year); car.km = Number(car.km);
   const requested = Array.isArray(input?.images) ? input.images : [];
-  car.images = [...new Set(requested.filter(value => typeof value === 'string' && (/^https:\/\//i.test(value) || /^\/media\/cars\/[a-f0-9-]+\.(jpg|png|webp|avif)$/i.test(value))))].slice(0, 20);
-  if (!car.images.length && car.image && (/^https:\/\//i.test(car.image) || /^\/media\/cars\/[a-f0-9-]+\.(jpg|png|webp|avif)$/i.test(car.image))) car.images = [car.image];
+  car.images = [...new Set(requested.filter(validPhoto))].slice(0, 20);
+  if (!car.images.length && validPhoto(car.image)) car.images = [car.image];
   car.image = car.images[0] || '';
   if (!car.brand || !car.model || !Number.isInteger(car.price) || car.price < 0 || !Number.isInteger(car.year) || car.year < 1950 || car.year > 2100 || !Number.isInteger(car.km) || car.km < 0 || !car.fuel || !car.gear || !car.category || car.description.length > 2000 || car.work_notes.length > 2000) return null;
   return car;

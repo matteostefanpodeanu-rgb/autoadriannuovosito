@@ -29,13 +29,14 @@ function renderCars() {
     const image = photos.length ? '<img src="' + safe(photos[0]) + '" alt="' + safe(car.brand + ' ' + car.model) + '" loading="lazy">' : '';
     const dots = photos.length > 1 ? '<div class="car-gallery-nav">' + photos.slice(0,8).map((_,i) => '<button class="' + (i === 0 ? 'active' : '') + '" data-photo-index="' + i + '" aria-label="Foto ' + (i+1) + '"></button>').join('') + '</div>' : '';
     return '<article class="car-card" data-id="' + safe(car.id) + '"><div class="car-photo' + (photos.length ? '' : ' photo-unavailable') + '">' + image +
-      '<span class="car-tag">' + safe(car.category || 'AUTOADRIANMOTORS') + '</span>' + dots +
+      dots +
       '<button class="card-arrow" data-details aria-label="Apri scheda ' + safe(car.brand + ' ' + car.model) + '">↗</button></div>' +
-      '<div class="car-info"><div class="car-brand">' + safe(car.brand.toUpperCase()) + '</div><h3 class="car-title">' + safe(car.model) +
+      '<div class="car-info"><div class="car-brand">' + safe(car.brand.toUpperCase()) + ' · ' + safe(car.category || 'Usato') + '</div><h3 class="car-title">' + safe(car.model) +
       '</h3><div class="car-meta"><span>' + safe(car.year) + '</span><span>' + Number(car.km).toLocaleString('it-IT') +
       ' km</span><span>' + safe(car.fuel) + '</span></div><div class="car-price-row"><div class="car-price">' + euro(car.price) +
-      '</div><span class="car-category">' + safe(car.category) + '</span></div></div></article>';
+      '</div></div><button class="details-link" data-details>Esplora la scheda <span>↗</span></button></div></article>';
   }).join('') : '<div class="empty">Nessuna auto disponibile per questa selezione. Torna a trovarci presto.</div>';
+  $('.inventory-foot').hidden = currentFilter === 'Tutte';
   if ('IntersectionObserver' in window && !reduceMotion.matches && new URLSearchParams(location.search).get('editor') !== '1') {
     const observer = new IntersectionObserver(entries => entries.forEach(entry => {
       if (!entry.isIntersecting) return;
@@ -56,23 +57,40 @@ document.addEventListener('error', event => {
   if (!(image instanceof HTMLImageElement)) return;
   const photo = image.closest('.car-photo');
   if (photo) photo.classList.add('photo-unavailable');
-  if (image.classList.contains('dialog-photo')) image.hidden = true;
+  if (image.classList.contains('dialog-photo')) { image.hidden = true; const empty = $('.detail-gallery-empty'); if (empty) empty.hidden = false; }
 }, true);
 document.addEventListener('load', event => {
   const image = event.target;
   if (image instanceof HTMLImageElement) image.closest('.car-photo')?.classList.remove('photo-unavailable');
 }, true);
 
+let detailPhotos = [], detailIndex = 0;
+function selectDetailPhoto(index) {
+  if (!detailPhotos.length) return;
+  detailIndex = (index + detailPhotos.length) % detailPhotos.length;
+  const image = $('.dialog-photo');
+  image.hidden = false;
+  $('.detail-gallery-empty').hidden = true;
+  image.src = detailPhotos[detailIndex];
+  const count = $('.detail-count');
+  if (count) count.textContent = String(detailIndex + 1).padStart(2,'0') + ' / ' + String(detailPhotos.length).padStart(2,'0');
+  $$('.detail-thumbs button').forEach((button,i) => { button.classList.toggle('active',i === detailIndex); button.setAttribute('aria-current',String(i === detailIndex)); });
+}
 function showDetails(car) {
-  const photos = photosFor(car);
+  detailPhotos = photosFor(car); detailIndex = 0;
   const dialog = $('#car-dialog');
-  $('#dialog-content').innerHTML = (photos[0] ? '<img class="dialog-photo" src="' + safe(photos[0]) + '" alt="' + safe(car.brand + ' ' + car.model) + '">' : '') +
-    '<div class="dialog-body"><div class="car-brand">' + safe(car.brand.toUpperCase()) + '</div><h2>' + safe(car.model) +
-    '</h2><div class="car-meta"><span>' + safe(car.year) + '</span><span>' + Number(car.km).toLocaleString('it-IT') +
-    ' km</span><span>' + safe(car.fuel) + '</span><span>' + safe(car.gear || '') + '</span></div><div class="car-price">' +
-    euro(car.price) + '</div><p>' + safe(car.description || '') + '</p><button class="primary-action" data-select-car>Chiedi informazioni <span>↗</span></button></div>';
+  const gallery = detailPhotos.length
+    ? '<img class="dialog-photo" src="' + safe(detailPhotos[0]) + '" alt="' + safe(car.brand + ' ' + car.model) + '"><div class="detail-gallery-empty" hidden>Foto non disponibile</div>'
+    : '<div class="detail-gallery-empty">Foto non disponibile</div>';
+  const controls = detailPhotos.length > 1 ? '<div class="detail-gallery-controls"><button data-detail-prev aria-label="Foto precedente">←</button><span class="detail-count">01 / ' + String(detailPhotos.length).padStart(2,'0') + '</span><button data-detail-next aria-label="Foto successiva">→</button></div>' +
+    '<div class="detail-thumbs">' + detailPhotos.map((url,i) => '<button class="' + (i === 0 ? 'active' : '') + '" data-detail-photo="' + i + '" aria-label="Foto ' + (i+1) + '"><img src="' + safe(url) + '" alt="" loading="lazy"></button>').join('') + '</div>' : '';
+  $('#dialog-content').innerHTML = '<div class="dialog-top">AUTOADRIANMOTORS / SCHEDA AUTO</div><div class="dialog-layout"><div class="detail-gallery">' + gallery + controls + '</div>' +
+    '<div class="dialog-body"><div class="car-brand">' + safe(car.brand) + '</div><h2>' + safe(car.model) + '</h2><div class="car-meta detail-specs"><span>' + safe(car.year) + '</span><span>' + Number(car.km).toLocaleString('it-IT') +
+    ' km</span><span>' + safe(car.fuel) + '</span>' + (car.gear && car.gear !== 'Non specificato' ? '<span>' + safe(car.gear) + '</span>' : '') + '</div><div class="car-price">' +
+    euro(car.price) + '</div><p>' + safe(car.description || '') + '</p><button class="primary-action" data-select-car>Chiedi informazioni <span>↗</span></button></div></div>';
   dialog.dataset.car = car.id;
-  if (dialog.showModal) dialog.showModal();
+  dialog.showModal();
+  dialog.scrollTop = 0;
 }
 
 function applySettings(data) {
@@ -143,11 +161,19 @@ $('#car-grid').addEventListener('click', event => {
 $('.dialog-close').addEventListener('click', () => $('#car-dialog').close());
 $('#car-dialog').addEventListener('click', event => {
   if (event.target === $('#car-dialog')) $('#car-dialog').close();
+  if (event.target.closest('[data-detail-prev]')) selectDetailPhoto(detailIndex - 1);
+  if (event.target.closest('[data-detail-next]')) selectDetailPhoto(detailIndex + 1);
+  const thumb = event.target.closest('[data-detail-photo]');
+  if (thumb) selectDetailPhoto(Number(thumb.dataset.detailPhoto));
   if (event.target.closest('[data-select-car]')) {
     $('#contact-car').value = $('#car-dialog').dataset.car;
     $('#car-dialog').close();
     location.hash = 'contatti';
   }
+});
+$('#car-dialog').addEventListener('keydown', event => {
+  if (event.key === 'ArrowLeft') { event.preventDefault(); selectDetailPhoto(detailIndex - 1); }
+  if (event.key === 'ArrowRight') { event.preventDefault(); selectDetailPhoto(detailIndex + 1); }
 });
 $('#contact-form').addEventListener('submit', event => {
   event.preventDefault();

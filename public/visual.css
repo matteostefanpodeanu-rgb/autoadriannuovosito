@@ -38,9 +38,8 @@ p[data-kind="text"]{display:block}
 .car-card.card-wait{opacity:0;transform:translateY(25px)}
 .car-card.card-in{animation:visualRise .8s both cubic-bezier(.2,.75,.2,1);animation-delay:var(--card-delay,0ms)}
 @media(prefers-reduced-motion:reduce){.car-card.card-wait{opacity:1;transform:none}.car-card.card-in,.cinema-frame.active:after,.scene-buttons button.active:after{animation:none!important}}
-.cinema-guides{position:absolute;z-index:2;top:24px;right:6%;display:flex;align-items:center;gap:12px;pointer-events:none;color:#ffffffbb;font:600 9px var(--sans);letter-spacing:.18em}
-.cinema-guides i{width:18px;height:18px;border-top:1px solid #ffffff9e;border-right:1px solid #ffffff9e}
-.cinema-guides i:first-child{border:0;border-top:1px solid #ffffff9e;border-left:1px solid #ffffff9e}
+.cinema-guides{position:absolute;z-index:2;top:24px;right:var(--gutter);display:flex;align-items:center;gap:12px;pointer-events:none;color:#ffffffbb;font:600 9px var(--sans);letter-spacing:.18em}
+.cinema-guides i{width:28px;height:1px;background:#ffffff8a}
 @media(prefers-reduced-motion:no-preference){
   .cinema-frame.active{animation:visualCamera var(--scene-duration,9s) linear both,filmReveal 1.1s var(--ease) both}
   @keyframes filmReveal{from{clip-path:inset(0 0 0 5%)}to{clip-path:inset(0)}}
@@ -49,4 +48,4 @@ p[data-kind="text"]{display:block}
   @keyframes titleExposure{from{clip-path:inset(0 0 100% 0);transform:translateY(12px)}to{clip-path:inset(0);transform:none}}
   .visual-editing .cinema h1 [data-edit]{animation:none!important}
 }
-@media(max-width:680px){.cinema-guides{top:14px;font-size:7px}.cinema-guides i{width:11px;height:11px}}
+@media(max-width:680px){.cinema-guides{top:14px;font-size:7px}.cinema-guides i{width:16px}}

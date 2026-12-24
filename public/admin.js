@@ -68,14 +68,18 @@ function setForm(car = {}) {
   $('#car-id').value = car.id || '';
   for (const key of ['brand', 'model', 'price', 'year', 'km', 'fuel', 'gear', 'category', 'image', 'description', 'status']) {
     const field = $(`#f-${key}`);
-    if (field) field.value = car[key] ?? ({ status:'draft', fuel:'Diesel', gear:'Automatico', category:'SUV' }[key] || '');
+    if (field) {
+      const value = car[key] ?? ({ status:'draft', gear:'Non specificato', category:'Altro' }[key] || '');
+      if (field.tagName === 'SELECT' && value && ![...field.options].some(option => option.value === value)) field.add(new Option(value, value));
+      field.value = value;
+    }
   }
   $('#f-work').value = car.work_notes || '';
   editingImages = Array.isArray(car.images) ? [...car.images] : (car.image ? [car.image] : []);
   renderPhotoGallery();
   $('#delete-car').classList.toggle('hidden', !editingId);
   $('#car-ai-message').textContent = '';
-  $('#car-ai-input').value = '';
+  $('.car-extra').open = false;
   showImagePreview(car.image || '');
   $('#car-dialog').classList.remove('hidden');
 }
@@ -255,11 +259,18 @@ $('#f-image').addEventListener('change', event => { const url = event.target.val
 $('#f-images').addEventListener('change', event => uploadPhotos(event.target.files));
 $('#photo-gallery').addEventListener('click', event => { const button = event.target.closest('[data-remove-photo]'); if (!button) return; editingImages.splice(Number(button.dataset.removePhoto), 1); $('#f-image').value = editingImages[0]?.startsWith('https://') ? editingImages[0] : ''; renderPhotoGallery(); });
 $('#car-ai-button').addEventListener('click', async event => {
-  const button = event.currentTarget; button.disabled = true; $('#car-ai-message').textContent = 'L’AI sta preparando i campi…';
+  for (const key of ['brand','model','price','year','km','fuel']) {
+    const field = $(`#f-${key}`);
+    if (!field.reportValidity()) return;
+  }
+  if ($('#f-description').value.trim() && !confirm('Sostituire la descrizione attuale con una nuova?')) return;
+  const car = Object.fromEntries(['brand','model','price','year','km','fuel','gear','category'].map(key => [key, $(`#f-${key}`).value]));
+  car.work_notes = $('#f-work').value.trim();
+  const button = event.currentTarget; button.disabled = true; $('#car-ai-message').textContent = 'Preparazione della descrizione…';
   try {
-    const draft = await api('/api/assist', { method:'POST', body:JSON.stringify({ mode:'car', description:$('#car-ai-input').value }) });
-    for (const key of ['brand','model','price','year','km','fuel','gear','category','description','work_notes']) { const field = $(`#f-${key === 'work_notes' ? 'work' : key}`); if (field && draft[key] !== undefined && draft[key] !== 0) field.value = draft[key]; }
-    $('#car-ai-message').textContent = 'Bozza pronta. Controlla ogni campo prima di salvare.'; showImagePreview($('#f-image').value);
+    const draft = await api('/api/assist', { method:'POST', body:JSON.stringify({ mode:'car-copy', car }) });
+    $('#f-description').value = draft.description;
+    $('#car-ai-message').textContent = 'Descrizione pronta. Puoi modificarla prima di salvare.';
   } catch (error) { $('#car-ai-message').textContent = error.message; }
   finally { button.disabled = false; }
 });

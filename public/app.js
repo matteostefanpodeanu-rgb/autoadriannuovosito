@@ -28,7 +28,7 @@ function renderCars() {
     const photos = photosFor(car);
     const image = photos.length ? '<img src="' + safe(photos[0]) + '" alt="' + safe(car.brand + ' ' + car.model) + '" loading="lazy">' : '';
     const dots = photos.length > 1 ? '<div class="car-gallery-nav">' + photos.slice(0,8).map((_,i) => '<button class="' + (i === 0 ? 'active' : '') + '" data-photo-index="' + i + '" aria-label="Foto ' + (i+1) + '"></button>').join('') + '</div>' : '';
-    return '<article class="car-card" data-id="' + safe(car.id) + '"><div class="car-photo">' + image +
+    return '<article class="car-card" data-id="' + safe(car.id) + '"><div class="car-photo' + (photos.length ? '' : ' photo-unavailable') + '">' + image +
       '<span class="car-tag">' + safe(car.category || 'AUTOADRIANMOTORS') + '</span>' + dots +
       '<button class="card-arrow" data-details aria-label="Apri scheda ' + safe(car.brand + ' ' + car.model) + '">↗</button></div>' +
       '<div class="car-info"><div class="car-brand">' + safe(car.brand.toUpperCase()) + '</div><h3 class="car-title">' + safe(car.model) +
@@ -50,6 +50,18 @@ function renderCars() {
     });
   }
 }
+
+document.addEventListener('error', event => {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement)) return;
+  const photo = image.closest('.car-photo');
+  if (photo) photo.classList.add('photo-unavailable');
+  if (image.classList.contains('dialog-photo')) image.hidden = true;
+}, true);
+document.addEventListener('load', event => {
+  const image = event.target;
+  if (image instanceof HTMLImageElement) image.closest('.car-photo')?.classList.remove('photo-unavailable');
+}, true);
 
 function showDetails(car) {
   const photos = photosFor(car);

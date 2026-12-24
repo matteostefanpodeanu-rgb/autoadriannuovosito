@@ -81,6 +81,9 @@ h1,h2,h3,p{margin:0}
 .car-card:hover{transform:translateY(-6px);border-color:#e43b3270}
 .car-photo{aspect-ratio:1.55;position:relative;overflow:hidden;background:#29292b}
 .car-photo img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.car-photo.photo-unavailable img{visibility:hidden}
+.car-photo.photo-unavailable::before{content:'Foto non disponibile';position:absolute;inset:0;display:grid;place-items:center;color:#aaa;font-size:12px;letter-spacing:.08em}
+.dialog-photo[hidden]{display:none}
 .car-card:hover .car-photo img{transform:scale(1.055)}
 .car-tag{position:absolute;top:12px;left:12px;background:#111b;color:white;padding:7px 9px;font-size:9px;letter-spacing:.1em;font-weight:700}
 .card-arrow{position:absolute;bottom:12px;right:12px;background:var(--paper);border:0;border-radius:50%;width:40px;height:40px;font-size:19px}

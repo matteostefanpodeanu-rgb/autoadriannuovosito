@@ -152,7 +152,7 @@
         const selectedFile = file.files?.[0]; if (!selectedFile) return;
         const id = selected; file.disabled = true; status('Caricamento immagine…');
         try {
-          const form = new FormData(); form.append('file', selectedFile);
+          const form = new FormData(); form.append('file', await preparePhoto(selectedFile));
           const response = await fetch('/api/media', {method:'POST', credentials:'same-origin', body:form});
           const result = await response.json();
           if (!response.ok) throw new Error(result.error || 'Caricamento non riuscito.');

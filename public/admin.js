@@ -93,6 +93,27 @@ function renderPhotoGallery() {
   $('#photo-gallery').innerHTML = editingImages.map((url, index) => `<div class="photo-thumb"><img src="${escapeHTML(url)}" alt="Foto ${index + 1}" loading="lazy"><span>${index === 0 ? 'COPERTINA' : String(index + 1).padStart(2, '0')}</span><button type="button" data-remove-photo="${index}" aria-label="Rimuovi foto">×</button></div>`).join('');
   showImagePreview(editingImages[0] || '');
 }
+async function preparePhoto(file) {
+  if (file.size <= 1500000) return file;
+  if (file.size > 12 * 1024 * 1024) throw new Error('Ogni foto deve essere inferiore a 12 MB.');
+  const bitmap = await createImageBitmap(file);
+  try {
+    let scale = Math.min(1, 1920 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Impossibile preparare la foto.');
+    for (let attempt = 0; attempt < 8; attempt++) {
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', Math.max(.5, .88 - attempt * .05)));
+      if (blob && blob.size <= 1500000) return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', {type:'image/jpeg'});
+      scale *= .8;
+    }
+    throw new Error('Impossibile ridurre la foto a 1,5 MB.');
+  } finally { bitmap.close(); }
+}
 async function uploadPhotos(files) {
   const selected = [...files];
   if (!selected.length) return;
@@ -100,7 +121,7 @@ async function uploadPhotos(files) {
   const input = $('#f-images'); input.disabled = true; $('#car-ai-message').textContent = `Caricamento di ${selected.length} foto…`;
   try {
     for (const file of selected) {
-      const form = new FormData(); form.append('file', file);
+      const form = new FormData(); form.append('file', await preparePhoto(file));
       const response = await fetch('/api/media', { method:'POST', credentials:'same-origin', body:form });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || `Caricamento non riuscito (${response.status}).`);

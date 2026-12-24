@@ -210,7 +210,7 @@ function selectScene(index) {
 }
 function scheduleScenes() {
   clearInterval(timer);
-  if (!paused && !document.hidden) timer = setInterval(() => selectScene(scene + 1), sceneSeconds * 1000);
+  // The cinematic backdrop now follows the page scroll.
 }
 function updatePause() {
   cinema.classList.toggle('paused', paused);

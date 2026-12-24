@@ -1,0 +1,90 @@
+:root {
+  --ink:#f5f0e9; --paper:#171719; --white:#1b1b1e; --muted:#c0bbb6;
+  --red:#ff6958; --line:#ffffff36; --accent-dark:#ac3027;
+}
+body{background:#171719;color:var(--ink)}
+.cinematic-stage{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#171719}
+.stage-scene,.stage-grade{position:absolute;inset:0}
+.stage-scene{background-size:cover;background-position:center;opacity:0;transform:translate3d(var(--stage-x,0px),var(--stage-y,0px),0) scale(var(--stage-scale,1.15));transition:opacity .85s ease;will-change:transform,opacity}
+.stage-scene[data-stage="0"]{background-image:url('/media/editorial/strada-02.jpg');background-position:center 58%;opacity:1}
+.stage-scene[data-stage="1"]{background-image:url('/media/editorial/strada-01.jpg');background-position:center 55%}
+.stage-scene[data-stage="2"]{background-image:url('/media/editorial/strada-03.jpg');background-position:center 55%}
+.stage-grade{background:linear-gradient(90deg,rgba(13,13,16,.83),rgba(13,13,16,.36) 58%,rgba(13,13,16,.18)),linear-gradient(0deg,rgba(13,13,16,.42),transparent 65%);opacity:var(--stage-grade,1)}
+.stage-grade:after{content:'';position:absolute;inset:0;background:#101014;opacity:var(--stage-dark,0)}
+.morph-field{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;mix-blend-mode:screen;opacity:.46}
+main,footer{position:relative;z-index:1}
+.topbar{height:74px;background:rgba(20,20,23,.72);color:var(--ink);border-color:#ffffff26;backdrop-filter:blur(16px)}
+.brand,.header-contact,.main-nav a{color:var(--ink)}
+.header-contact span,.brand-mark span{color:var(--red)}
+.cinema{height:calc(100svh - 74px);min-height:480px;max-height:none;background:transparent;overflow:visible}
+.cinema-frames,.cinema-shade{opacity:0;pointer-events:none}
+.cinema-content{top:48%;bottom:auto;transform:translateY(-50%);max-width:min(750px,85vw)}
+.cinema h1{font-size:clamp(72px,10.5vw,176px);line-height:.88;letter-spacing:-.075em;margin:28px 0}
+.cinema h1 em{color:#fff1df}
+.cinema-content>p{color:#e4dcd4;max-width:480px}
+.cinema .primary-action,.contact-form .primary-action{background:var(--accent-dark);color:#fff}
+.cinema .primary-action:hover,.contact-form .primary-action:hover{background:#c43b30}
+.cinema-guides{top:20px}
+.scene-controls{bottom:26px}
+.trust-strip,.inventory,.method,.contact,footer{background:transparent;color:var(--ink)}
+.trust-strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#17171959}
+.trust-strip span+span,.inventory-tools,.car-card,.car-price-row,.method-steps,.method-steps div,.detail-specs,footer{border-color:var(--line)}
+.section-space{padding-block:clamp(80px,11vw,180px)}
+.section-heading h2,.method h2,.contact h2{color:var(--ink);font-size:clamp(54px,7vw,118px)}
+.section-heading h2 em,.method h2 em,.contact h2 em{color:#ffe0cc}
+.section-heading>p,.method-copy>p,.contact-copy>p,.car-meta,.contact-form label,.contact-form p,.empty{color:var(--muted)}
+.filter,.sort-wrap,.car-meta,.footer-links,footer{color:var(--muted)}
+.filter.active,.filter:hover,.sort-wrap select,.details-link,.outline-button,.text-action{color:var(--ink)}
+.sort-wrap select option,.contact-form select option{background:#202024;color:var(--ink)}
+.car-card{gap:clamp(25px,6vw,100px)}
+.car-photo{background:#29292c;box-shadow:0 20px 60px #0005}
+.car-title,.car-price{color:var(--ink)}
+.car-brand,.signal,.car-meta span+span:before,.filter span,.trust-strip i,.method-steps b{color:var(--red)}
+.signal{background:var(--red)}
+.card-arrow{background:#222226c9;color:white;border:1px solid #ffffff80}
+.method{display:block;min-height:0;padding:clamp(90px,12vw,190px) var(--gutter);border-top:1px solid var(--line)}
+.method-image{display:none}
+.method-copy{max-width:950px;padding:0}
+.method-steps{display:grid;grid-template-columns:repeat(3,1fr);margin:38px 0 25px}
+.method-steps div{padding:18px 12px 18px 0;align-items:baseline}
+.contact{border-top:1px solid var(--line)}
+.contact-form input,.contact-form select,.contact-form textarea{background:#16161985;color:var(--ink);border:0;border-bottom:1px solid #ffffff65;padding:12px 4px}
+.contact-form input::placeholder,.contact-form textarea::placeholder{color:#b0aaa4}
+.contact-channels a{color:var(--ink)}
+.car-dialog{background:#19191c;color:var(--ink)}
+.detail-gallery{background:#242427}
+.dialog-photo{background:#242427}
+.dialog-close,.detail-gallery-controls button{background:#29292d;color:var(--ink);border-color:#ffffff40}
+.dialog-body p,.dialog-top,.detail-gallery-empty,.detail-gallery-controls span{color:var(--muted)}
+.dialog-body .primary-action{background:var(--accent-dark)}
+.scroll-progress{height:2px;background:var(--red)}
+.reveal-ready .reveal{clip-path:inset(0 0 12% 0 round 0 0 32px 0);filter:blur(4px);transition:opacity .85s var(--ease),transform 1s var(--ease),clip-path 1.15s var(--ease),filter .85s var(--ease)}
+.reveal-ready .reveal.is-visible{clip-path:inset(0 0 0 0 round 0);filter:none}
+@media(prefers-reduced-motion:no-preference){
+  .cinema h1 [data-edit]{animation:morphTitle 1.4s both var(--ease)!important}
+  .cinema h1 em[data-edit]{animation-delay:.22s!important}
+  .visual-editing .cinema h1 [data-edit]{animation:none!important}
+  @keyframes morphTitle{
+    from{opacity:0;clip-path:inset(0 0 100% 0 round 0 0 48% 0);transform:translateY(25px) skewY(3deg)}
+    to{opacity:1;clip-path:inset(0 0 0 0 round 0);transform:none}
+  }
+}
+.visual-editing .cinematic-stage{display:none}
+.visual-editing .cinema{overflow:hidden;background:#171719}
+.visual-editing .cinema-frames,.visual-editing .cinema-shade{opacity:1}
+.visual-editing .method-image{display:block}
+@media(max-width:680px){
+  .topbar{height:64px}
+  .main-nav{top:64px;background:#1b1b1e;border-color:var(--line)}
+  .cinema{height:calc(100svh - 64px);min-height:430px;max-height:none}
+  .cinema-content{top:46%;left:var(--gutter);right:var(--gutter);max-width:none}
+  .cinema h1{font-size:clamp(58px,15vw,94px)}
+  .stage-grade{background:linear-gradient(0deg,#101014e8,#10101491 58%,#10101445)}
+  .stage-scene{background-position:center!important}
+  .method-steps{grid-template-columns:1fr}
+  .section-heading h2,.method h2,.contact h2{font-size:clamp(46px,12vw,70px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .stage-scene{transform:none!important;will-change:auto}
+  .reveal-ready .reveal{filter:none;clip-path:none}
+}

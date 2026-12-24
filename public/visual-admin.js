@@ -16,7 +16,7 @@
       </div>
     </div>
     <div class="visual-body">
-      <div class="visual-stage"><div class="visual-frame-wrap"><iframe id="visual-frame" title="Vetrina AutoAdrianMotors modificabile"></iframe></div></div>
+      <div class="visual-stage"><div class="visual-frame-wrap"><iframe id="visual-frame" title="Vetrina AutoAdrianMotors modificabile"></iframe></div><div class="visual-load-error" hidden><p>Impossibile caricare l’anteprima. Riprova o verifica che l’ultima versione sia stata pubblicata.</p><button type="button" id="visual-retry">Ricarica anteprima</button></div></div>
       <aside class="visual-inspector">
         <div class="visual-inspector-head"><span>PROPRIETÀ</span><strong id="visual-selection">Seleziona un elemento</strong></div>
         <label>Livello<select id="visual-layers"><option value="">Caricamento…</option></select></label>
@@ -37,6 +37,24 @@
   const frame = panel.querySelector('#visual-frame');
   const frameWrap = panel.querySelector('.visual-frame-wrap');
   const stage = panel.querySelector('.visual-stage');
+  const loadError = panel.querySelector('.visual-load-error');
+  let loadTimer;
+  function loadPreview() {
+    ready = false;
+    loadError.hidden = true;
+    frameWrap.hidden = false;
+    layersSelect.replaceChildren(new Option('Caricamento…',''));
+    clearTimeout(loadTimer);
+    loadTimer = setTimeout(() => {
+      if (ready) return;
+      frameWrap.hidden = true;
+      loadError.hidden = false;
+      status('Anteprima non disponibile');
+    }, 15000);
+    frame.src = '/?editor=1&preview=' + Date.now();
+    status('Caricamento anteprima…');
+  }
+  panel.querySelector('#visual-retry').addEventListener('click', loadPreview);
   let device = 'desktop';
   function fitFrame() {
     const width = device === 'mobile' ? 390 : 1280;
@@ -60,7 +78,7 @@
   const post = message => frame.contentWindow?.postMessage({channel:'autoadrian-visual', ...message}, location.origin);
   const dirty = () => JSON.stringify(draft) !== JSON.stringify(saved);
   function status(message) {
-    state.textContent = message || (dirty() ? 'Modifiche da pubblicare' : 'Vetrina sincronizzata');
+    state.textContent = message || (!ready ? 'Caricamento anteprima…' : dirty() ? 'Modifiche da pubblicare' : 'Vetrina sincronizzata');
     undo.disabled = cursor === 0;
     redo.disabled = cursor >= history.length - 1;
     publish.disabled = !ready || !dirty();
@@ -230,6 +248,9 @@
     if (event.origin !== location.origin || event.source !== frame.contentWindow || event.data?.channel !== 'autoadrian-visual') return;
     const message = event.data;
     if (message.type === 'ready') {
+      clearTimeout(loadTimer);
+      loadError.hidden = true;
+      frameWrap.hidden = false;
       layers = message.layers; ready = true;
       layersSelect.replaceChildren(new Option('Seleziona un livello',''));
       for (const layer of layers) layersSelect.add(new Option(layer.label, layer.id));
@@ -269,6 +290,5 @@
     } catch (error) { status(error.message); }
   });
   window.addEventListener('autoadrian:admin-loaded', loadSaved);
-  frame.src = '/?editor=1';
-  status();
+  loadPreview();
 })();

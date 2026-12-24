@@ -31,9 +31,6 @@ h1,h2,h3,p{margin:0}
 .cinema-frames,.cinema-frame,.cinema-shade{position:absolute;inset:0}
 .cinema-frames{transform:translate3d(var(--pan-x,0px),var(--pan-y,0px),0) scale(1.045);will-change:transform}
 .cinema-frame{background-image:var(--scene-image);background-position:var(--scene-position,center);background-size:cover;opacity:0;transform:scale(1.09);transition:opacity 1.15s var(--ease);will-change:opacity,transform}
-.cinema-frame[data-scene="0"]{background-image:var(--scene-image,url('/media/editorial/strada-02.jpg'));background-position:var(--scene-position,center 58%)}
-.cinema-frame[data-scene="1"]{background-image:var(--scene-image,url('/media/editorial/strada-01.jpg'));background-position:var(--scene-position,center 55%)}
-.cinema-frame[data-scene="2"]{background-image:var(--scene-image,url('/media/editorial/strada-03.jpg'));background-position:var(--scene-position,center 55%)}
 .cinema-frame.active{opacity:1;animation:camera 12s linear both}
 .cinema.paused .cinema-frame{animation-play-state:paused}
 @keyframes camera{from{transform:scale(1.09) translate3d(-.5%,0,0)}to{transform:scale(1.01) translate3d(.5%,0,0)}}

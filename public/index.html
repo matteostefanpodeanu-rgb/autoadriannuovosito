@@ -11,7 +11,6 @@
   <meta property="og:image" data-og-image content="">
   <title>AutoAdrianMotors — La strada ti aspetta</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="preload" as="image" href="/media/editorial/strada-02.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -21,30 +20,9 @@
 </head>
 <body>
   <div class="cinematic-stage" aria-hidden="true">
-    <div class="stage-scene" data-stage="0"></div>
-    <div class="stage-scene" data-stage="1"></div>
-    <div class="stage-scene" data-stage="2"></div>
+    <canvas class="aurora-canvas"></canvas>
     <div class="stage-grade"></div>
-    <svg class="morph-field" viewBox="0 0 1440 900" preserveAspectRatio="none" focusable="false">
-      <defs>
-        <filter id="ribbon-soften" x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="16"/>
-        </filter>
-        <linearGradient id="ribbon-light" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#ffac85" stop-opacity="0"/>
-          <stop offset=".48" stop-color="#ff6047" stop-opacity=".24"/>
-          <stop offset="1" stop-color="#ff372c" stop-opacity="0"/>
-        </linearGradient>
-        <linearGradient id="edge-light" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#ffb28e" stop-opacity="0"/>
-          <stop offset=".45" stop-color="#ff8062" stop-opacity=".65"/>
-          <stop offset="1" stop-color="#ff4034" stop-opacity="0"/>
-        </linearGradient>
-      </defs>
-      <path id="morph-glow" fill="url(#ribbon-light)" filter="url(#ribbon-soften)"/>
-      <path id="morph-ribbon" fill="url(#ribbon-light)"/>
-      <path id="morph-edge" fill="none" stroke="url(#edge-light)" stroke-width="1.5"/>
-    </svg>
+    <div class="film-grain"></div>
   </div>
   <header class="topbar">
     <a class="brand" href="#home" aria-label="AutoAdrianMotors, torna all'inizio"><span class="brand-mark">A<span>·</span></span><span class="brand-name">AUTO<span>ADRIAN MOTORS</span></span></a>
@@ -56,9 +34,9 @@
   <main>
     <section id="home" class="cinema" data-edit="hero" data-kind="section" data-label="Apertura" aria-label="Benvenuto in AutoAdrianMotors">
       <div class="cinema-frames" aria-hidden="true">
-        <div class="cinema-frame active" data-scene="0" data-edit="hero-image-1" data-kind="image" data-label="Foto apertura 1" style="--scene-image:url('/media/editorial/strada-02.jpg');--scene-position:center 58%"></div>
-        <div class="cinema-frame" data-scene="1" data-edit="hero-image-2" data-kind="image" data-label="Foto apertura 2" style="--scene-image:url('/media/editorial/strada-01.jpg');--scene-position:center 55%"></div>
-        <div class="cinema-frame" data-scene="2" data-edit="hero-image-3" data-kind="image" data-label="Foto apertura 3" style="--scene-image:url('/media/editorial/strada-03.jpg');--scene-position:center 55%"></div>
+        <div class="cinema-frame active" data-scene="0"></div>
+        <div class="cinema-frame" data-scene="1"></div>
+        <div class="cinema-frame" data-scene="2"></div>
       </div>
       <div class="cinema-shade" aria-hidden="true"></div>
       <div class="cinema-guides" aria-hidden="true"><span>ATELIER AUTOMOTIVE</span><i></i><span>01 — 03</span></div>
@@ -69,12 +47,12 @@
         <div class="hero-actions intro-step"><a class="primary-action" href="#auto"><span data-edit="hero-action" data-kind="text" data-label="Pulsante principale">Esplora la selezione</span><span>↗</span></a><a class="quiet-action" href="#metodo"><span class="play-icon">↓</span><span data-edit="hero-secondary" data-kind="text" data-label="Pulsante metodo">Scopri il metodo</span></a></div>
       </div>
       <div class="scene-controls">
-        <div class="scene-label"><span class="scene-index">01</span><i></i><span>03</span><b id="scene-name">LA SELEZIONE</b></div>
-        <div class="scene-buttons" aria-label="Controlli immagini">
-          <button data-go-scene="0" class="active" aria-label="Scena 1" aria-current="true"></button>
-          <button data-go-scene="1" aria-label="Scena 2"></button>
-          <button data-go-scene="2" aria-label="Scena 3"></button>
-          <button class="pause-scene" aria-label="Metti in pausa le immagini" title="Pausa">Ⅱ</button>
+        <div class="scene-label"><span class="scene-index">01</span><i></i><span>03</span><b id="scene-name">LUCE ROSSA</b></div>
+        <div class="scene-buttons" aria-label="Palette luminose">
+          <button data-go-scene="0" class="active" aria-label="Luce rossa" aria-current="true"></button>
+          <button data-go-scene="1" aria-label="Luce ambra"></button>
+          <button data-go-scene="2" aria-label="Luce viola"></button>
+          <button class="pause-scene" aria-label="Metti in pausa le animazioni" title="Pausa">Ⅱ</button>
         </div>
         <a class="scroll-cue" href="#auto">SCORRI <span>↓</span></a>
       </div>

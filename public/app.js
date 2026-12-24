@@ -192,9 +192,10 @@ $('#contact-form').addEventListener('submit', event => {
 const cinema = $('.cinema');
 const frames = $$('.cinema-frame');
 const sceneButtons = $$('[data-go-scene]');
-const sceneNames = ['LA SELEZIONE','IL DETTAGLIO','LA STRADA'];
+const sceneNames = ['LUCE ROSSA','LUCE AMBRA','LUCE VIOLA'];
 let scene = 0;
 let paused = reduceMotion.matches || new URLSearchParams(location.search).get('editor') === '1';
+window.autoMotionPaused = () => paused;
 let timer;
 let sceneSeconds = 9;
 function selectScene(index) {
@@ -214,9 +215,10 @@ function scheduleScenes() {
 }
 function updatePause() {
   cinema.classList.toggle('paused', paused);
+  document.documentElement.classList.toggle('motion-paused', paused);
   const button = $('.pause-scene');
   button.textContent = paused ? '▶' : 'Ⅱ';
-  button.setAttribute('aria-label', paused ? 'Riprendi le immagini' : 'Metti in pausa le immagini');
+  button.setAttribute('aria-label', paused ? 'Riprendi le animazioni' : 'Metti in pausa le animazioni');
   scheduleScenes();
 }
 window.addEventListener('autoadrian:scene', event => selectScene(event.detail));

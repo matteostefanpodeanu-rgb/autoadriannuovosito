@@ -1,4 +1,5 @@
 import { isAdmin } from '../_shared/auth.js';
+import { makeCarCopy } from '../_shared/car-copy.js';
 
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 const schema = {
@@ -44,9 +45,16 @@ const visualStyleSchema = {
 
 export async function onRequestPost({ request, env }) {
   if (!await isAdmin(request, env)) return json({ error: 'Accesso gestori richiesto.' }, 401);
-  if (!env.AI) return json({ error: 'Workers AI non è collegato al progetto Cloudflare.' }, 503);
   let input;
   try { input = await request.json(); } catch { return json({ error: 'Richiesta non valida.' }, 400); }
+  if (input?.mode === 'car-copy') {
+    const raw = input.car || {};
+    const car = Object.fromEntries(['brand','model','fuel','gear','category','work_notes'].map(key => [key, typeof raw[key] === 'string' ? raw[key].trim().slice(0, key === 'work_notes' ? 2000 : 120) : '']));
+    for (const key of ['price','year','km']) car[key] = Number(raw[key]);
+    if (!car.brand || !car.model || !car.fuel || !Number.isInteger(car.price) || car.price < 0 || !Number.isInteger(car.year) || car.year < 1950 || car.year > 2100 || !Number.isInteger(car.km) || car.km < 0) return json({ error:'Completa marca, modello, anno, alimentazione, prezzo e km.' }, 400);
+    return json({ description:await makeCarCopy(env, car) });
+  }
+  if (!env.AI) return json({ error: 'Workers AI non è collegato al progetto Cloudflare.' }, 503);
   const allowedModes = ['car', 'site', 'seo', 'optimize-car', 'visual-text', 'visual-style'];
   const mode = allowedModes.includes(input.mode) ? input.mode : 'car';
   const text = typeof input.description === 'string' ? input.description.trim().slice(0, 4000) : '';

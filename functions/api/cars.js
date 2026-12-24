@@ -33,7 +33,7 @@ export async function onRequestPost({ request, env }) {
   let input; try { input = await request.json(); } catch { return json({ error: 'Richiesta non valida.' }, 400); }
   const car = normalize(input);
   if (!car) return json({ error: 'Controlla i dati obbligatori dell’annuncio.' }, 400);
-  car.id = crypto.randomUUID(); car.tag = 'RICONTROLLATA AUTOADRIAN'; car.status = input.status === 'draft' ? 'draft' : 'published';
+  car.id = crypto.randomUUID(); car.tag = 'RICONTROLLATA AUTOADRIANMOTORS'; car.status = input.status === 'draft' ? 'draft' : 'published';
   await env.DB.prepare('INSERT INTO cars (id, brand, model, price, year, km, fuel, gear, category, image, images_json, description, work_notes, tag, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(car.id, car.brand, car.model, car.price, car.year, car.km, car.fuel, car.gear, car.category, car.image, JSON.stringify(car.images), car.description, car.work_notes, car.tag, car.status).run();
   return json(car, 201);
 }

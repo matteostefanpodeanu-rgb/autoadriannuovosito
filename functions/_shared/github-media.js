@@ -7,7 +7,7 @@ export async function mediaRelease(env) {
   let { response, data } = await readResponse(await fetch(`${base}/releases/tags/${tag}`, { headers }));
   if (response.ok) return data;
   if (response.status !== 404) throw new Error(data.message || 'GitHub non ha restituito la release immagini.');
-  const created = await readResponse(await fetch(`${base}/releases`, { method:'POST', headers:{...headers,'Content-Type':'application/json'}, body:JSON.stringify({tag_name:tag,target_commitish:env.GITHUB_BRANCH||'main',name:'AutoAdrian media',body:'Archivio immagini degli annunci AutoAdrian.'}) }));
+  const created = await readResponse(await fetch(`${base}/releases`, { method:'POST', headers:{...headers,'Content-Type':'application/json'}, body:JSON.stringify({tag_name:tag,target_commitish:env.GITHUB_BRANCH||'main',name:'AutoAdrianMotors media',body:'Archivio immagini degli annunci AutoAdrianMotors.'}) }));
   if (created.response.ok) return created.data;
   if (created.response.status === 422) {
     const retried = await readResponse(await fetch(`${base}/releases/tags/${tag}`, { headers }));

@@ -36,6 +36,7 @@ async function loadAll() {
   try {
     [cars, siteData] = await Promise.all([api('/api/cars'), api('/api/settings')]);
     renderAll();
+    window.dispatchEvent(new CustomEvent('autoadrian:admin-loaded'));
   } catch (error) { toast(error.message); }
 }
 function renderAll() { renderInventory(); renderOverview(); fillSiteForm(); updateAiTargets(); }
@@ -122,6 +123,7 @@ function collectSite() {
   const values = {};
   $$('[data-site]').forEach(field => { values[field.dataset.site] = field.value.trim(); });
   values.primary_color = $('#site-color-text').value.trim();
+  values.visual_layout = siteData.visual_layout || {};
   return values;
 }
 async function saveSite() {
@@ -301,7 +303,7 @@ $('#menu-toggle').addEventListener('click', () => $('#sidebar').classList.toggle
 $('#export-cars').addEventListener('click', () => {
   const columns = ['brand','model','price','year','km','fuel','gear','category','image','images','description','work_notes','status'];
   const csv = [columns.join(','), ...cars.map(car => columns.map(key => csvEscape(key === 'images' ? (car.images || []).join('|') : car[key])).join(','))].join('\r\n');
-  const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob(['\ufeff', csv], { type:'text/csv;charset=utf-8' })); link.download = 'autoadrian-annunci.csv'; link.click(); URL.revokeObjectURL(link.href);
+  const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob(['\ufeff', csv], { type:'text/csv;charset=utf-8' })); link.download = 'autoadrianmotors-annunci.csv'; link.click(); URL.revokeObjectURL(link.href);
 });
 $('#import-cars').addEventListener('click', () => $('#csv-file').click());
 $('#csv-file').addEventListener('change', async event => {

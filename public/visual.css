@@ -1,0 +1,52 @@
+[data-kind="text"]{display:inline-block}
+p[data-kind="text"]{display:block}
+[data-edit]{transform-origin:left center}
+.visual-hidden{display:none!important}
+.visual-motion-none{animation:none!important;transition:none!important}
+.visual-wait{opacity:0!important;transform:translateY(25px)}
+.visual-in.visual-motion-fade{animation:visualFade .85s both}
+.visual-in.visual-motion-rise{animation:visualRise .9s both cubic-bezier(.2,.75,.2,1)}
+.visual-in.visual-motion-cinema{animation:visualCinema 1.4s both cubic-bezier(.2,.75,.2,1)}
+@keyframes visualFade{from{opacity:0}to{opacity:1}}
+@keyframes visualRise{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:none}}
+@keyframes visualCinema{from{opacity:0;transform:translateY(28px);filter:blur(7px)}to{opacity:1;transform:none;filter:none}}
+.visual-editing *{scroll-behavior:auto!important}
+.visual-editing .intro-step,.visual-editing .reveal,.visual-editing .visual-wait{opacity:1!important;transform:none!important;filter:none!important;animation:none!important}
+.visual-editing .cinema-frame{animation:none!important}
+.cinema-frame:not(.active){pointer-events:none}
+.visual-editing [data-edit]{cursor:crosshair}
+.visual-editing [data-edit]:hover{outline:2px solid #ff7568;outline-offset:3px}
+.visual-editing [data-edit].visual-selected{outline:2px solid #ff493c!important;outline-offset:4px}
+.visual-editing [data-edit][data-kind="text"]{touch-action:none}
+.visual-editing [contenteditable="true"]{cursor:text!important;outline:2px solid #fff!important;background:#2228}
+.visual-editing .visual-hidden{display:revert!important;opacity:.3!important}
+@media(prefers-reduced-motion:reduce){.visual-wait{opacity:1!important;transform:none!important}.visual-in{animation:none!important}}
+.visual-editing .visual-preview-motion{animation:visualCinema 1.4s both cubic-bezier(.2,.75,.2,1)!important}
+.visual-editing .visual-preview-motion[data-preview-motion="fade"]{animation:visualFade .85s both!important}
+.visual-editing .visual-preview-motion[data-preview-motion="rise"]{animation:visualRise .9s both!important}
+.visual-editing .visual-preview-motion[data-preview-motion="none"]{animation:none!important}
+.visual-editing .cinema.visual-play .cinema-frame.active{animation:visualCamera var(--scene-duration,9s) linear both!important;animation-play-state:running!important}
+.cinema-frame.active{animation:visualCamera var(--scene-duration,9s) linear both}
+@keyframes visualCamera{from{transform:scale(var(--camera-zoom,1.09)) translate3d(-.5%,0,0)}to{transform:scale(1.01) translate3d(.5%,0,0)}}
+.cinema-frame.active:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 42%,#e43b3214 49%,#ffffff0d 50%,transparent 58%);background-size:230% 100%;animation:filmLight var(--scene-duration,9s) both}
+.cinema.paused .cinema-frame:after{animation-play-state:paused}
+@keyframes filmLight{from{background-position:100% 0}to{background-position:0 0}}
+.scene-buttons button:not(.pause-scene){position:relative;overflow:hidden}
+.scene-buttons button.active:after{content:'';position:absolute;inset:0;background:#fff8;transform-origin:left;animation:sceneProgress var(--scene-duration,9s) linear both}
+.cinema.paused .scene-buttons button:after{animation-play-state:paused}
+@keyframes sceneProgress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.car-card.card-wait{opacity:0;transform:translateY(25px)}
+.car-card.card-in{animation:visualRise .8s both cubic-bezier(.2,.75,.2,1);animation-delay:var(--card-delay,0ms)}
+@media(prefers-reduced-motion:reduce){.car-card.card-wait{opacity:1;transform:none}.car-card.card-in,.cinema-frame.active:after,.scene-buttons button.active:after{animation:none!important}}
+.cinema-guides{position:absolute;z-index:2;top:24px;right:6%;display:flex;align-items:center;gap:12px;pointer-events:none;color:#ffffffbb;font:600 9px var(--sans);letter-spacing:.18em}
+.cinema-guides i{width:18px;height:18px;border-top:1px solid #ffffff9e;border-right:1px solid #ffffff9e}
+.cinema-guides i:first-child{border:0;border-top:1px solid #ffffff9e;border-left:1px solid #ffffff9e}
+@media(prefers-reduced-motion:no-preference){
+  .cinema-frame.active{animation:visualCamera var(--scene-duration,9s) linear both,filmReveal 1.1s var(--ease) both}
+  @keyframes filmReveal{from{clip-path:inset(0 0 0 5%)}to{clip-path:inset(0)}}
+  .cinema:not(.paused) h1 [data-edit]{animation:titleExposure 1.1s .1s both var(--ease)}
+  .cinema:not(.paused) h1 em[data-edit]{animation-delay:.24s}
+  @keyframes titleExposure{from{clip-path:inset(0 0 100% 0);transform:translateY(12px)}to{clip-path:inset(0);transform:none}}
+  .visual-editing .cinema h1 [data-edit]{animation:none!important}
+}
+@media(max-width:680px){.cinema-guides{top:14px;font-size:7px}.cinema-guides i{width:11px;height:11px}}

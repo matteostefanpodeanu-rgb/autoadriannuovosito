@@ -29,13 +29,26 @@ function renderCars() {
     const image = photos.length ? '<img src="' + safe(photos[0]) + '" alt="' + safe(car.brand + ' ' + car.model) + '" loading="lazy">' : '';
     const dots = photos.length > 1 ? '<div class="car-gallery-nav">' + photos.slice(0,8).map((_,i) => '<button class="' + (i === 0 ? 'active' : '') + '" data-photo-index="' + i + '" aria-label="Foto ' + (i+1) + '"></button>').join('') + '</div>' : '';
     return '<article class="car-card" data-id="' + safe(car.id) + '"><div class="car-photo">' + image +
-      '<span class="car-tag">' + safe(car.category || 'AUTOADRIAN') + '</span>' + dots +
+      '<span class="car-tag">' + safe(car.category || 'AUTOADRIANMOTORS') + '</span>' + dots +
       '<button class="card-arrow" data-details aria-label="Apri scheda ' + safe(car.brand + ' ' + car.model) + '">↗</button></div>' +
       '<div class="car-info"><div class="car-brand">' + safe(car.brand.toUpperCase()) + '</div><h3 class="car-title">' + safe(car.model) +
       '</h3><div class="car-meta"><span>' + safe(car.year) + '</span><span>' + Number(car.km).toLocaleString('it-IT') +
       ' km</span><span>' + safe(car.fuel) + '</span></div><div class="car-price-row"><div class="car-price">' + euro(car.price) +
       '</div><span class="car-category">' + safe(car.category) + '</span></div></div></article>';
   }).join('') : '<div class="empty">Nessuna auto disponibile per questa selezione. Torna a trovarci presto.</div>';
+  if ('IntersectionObserver' in window && !reduceMotion.matches && new URLSearchParams(location.search).get('editor') !== '1') {
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.remove('card-wait');
+      entry.target.classList.add('card-in');
+      observer.unobserve(entry.target);
+    }), {threshold:.12});
+    $$('.car-card').forEach((card, index) => {
+      card.style.setProperty('--card-delay', Math.min(index % 3, 2) * 90 + 'ms');
+      card.classList.add('card-wait');
+      observer.observe(card);
+    });
+  }
 }
 
 function showDetails(car) {
@@ -52,6 +65,7 @@ function showDetails(car) {
 
 function applySettings(data) {
   siteSettings = data;
+  window.dispatchEvent(new CustomEvent('autoadrian:settings', {detail:data}));
   if (data.seo_title) document.title = data.seo_title;
   if (data.seo_description) $('[data-meta-description]').content = data.seo_description;
   if (data.og_title) $('meta[property="og:title"]').content = data.og_title;
@@ -130,7 +144,7 @@ $('#contact-form').addEventListener('submit', event => {
   const name = $('#contact-name').value.trim();
   const car = cars.find(item => item.id === $('#contact-car').value);
   const question = $('#contact-message').value.trim();
-  const lines = ['Ciao AutoAdrian!'];
+  const lines = ['Ciao AutoAdrianMotors!'];
   if (name) lines.push('Mi chiamo ' + name + '.');
   if (car) lines.push('Vorrei informazioni per ' + car.brand + ' ' + car.model + ' (' + car.year + ').');
   lines.push(question || 'Vorrei ricevere maggiori informazioni.');
@@ -142,8 +156,9 @@ const frames = $$('.cinema-frame');
 const sceneButtons = $$('[data-go-scene]');
 const sceneNames = ['LA SELEZIONE','IL DETTAGLIO','LA STRADA'];
 let scene = 0;
-let paused = reduceMotion.matches;
+let paused = reduceMotion.matches || new URLSearchParams(location.search).get('editor') === '1';
 let timer;
+let sceneSeconds = 9;
 function selectScene(index) {
   scene = (index + frames.length) % frames.length;
   frames.forEach((frame,i) => frame.classList.toggle('active', i === scene));
@@ -157,7 +172,7 @@ function selectScene(index) {
 }
 function scheduleScenes() {
   clearInterval(timer);
-  if (!paused && !document.hidden) timer = setInterval(() => selectScene(scene + 1), 9000);
+  if (!paused && !document.hidden) timer = setInterval(() => selectScene(scene + 1), sceneSeconds * 1000);
 }
 function updatePause() {
   cinema.classList.toggle('paused', paused);
@@ -166,6 +181,8 @@ function updatePause() {
   button.setAttribute('aria-label', paused ? 'Riprendi le immagini' : 'Metti in pausa le immagini');
   scheduleScenes();
 }
+window.addEventListener('autoadrian:scene', event => selectScene(event.detail));
+window.addEventListener('autoadrian:timing', event => { sceneSeconds = event.detail; scheduleScenes(); });
 sceneButtons.forEach(button => button.addEventListener('click', () => {
   selectScene(Number(button.dataset.goScene));
   scheduleScenes();

@@ -1,4 +1,5 @@
 import { isAdmin } from '../_shared/auth.js';
+import { sanitizeVisualLayout } from '../_shared/visual-layout.js';
 
 const defaults = {
   nav_cars: 'Le auto', nav_about: 'Il nostro metodo', nav_contact: 'Contatti',
@@ -8,8 +9,8 @@ const defaults = {
   hero_image: '',
   hero_card_label: 'IN VETRINA', hero_card_title: 'Una nuova idea di movimento.', hero_card_link: 'SCOPRI LA SELEZIONE',
   hero_caption_left: '01 / 03', hero_caption_right: 'OGNI DETTAGLIO CONTA', hero_side_note: 'QUALITÀ CHE SI VEDE. SI SENTE. SI GUIDA.',
-  inventory_kicker: 'AUTO USATE AUTOADRIAN', inventory_title: 'Trova la tua', inventory_accent: 'prossima.', inventory_link: 'TUTTE LE AUTO',
-  manifesto_kicker: 'OLTRE IL VOLANTE', manifesto_image_caption: '01 — LA NOSTRA FILOSOFIA', manifesto_link: 'IL METODO AUTOADRIAN',
+  inventory_kicker: 'AUTO USATE AUTOADRIANMOTORS', inventory_title: 'Trova la tua', inventory_accent: 'prossima.', inventory_link: 'TUTTE LE AUTO',
+  manifesto_kicker: 'OLTRE IL VOLANTE', manifesto_image_caption: '01 — LA NOSTRA FILOSOFIA', manifesto_link: 'IL METODO AUTOADRIANMOTORS',
   about_title: 'Usate, ricontrollate,',
   about_accent: 'sistemate con cura.',
   about_text: 'Ogni auto viene ricontrollata e, quando serve, sistemata prima di entrare in vetrina. Ti raccontiamo con trasparenza il lavoro fatto, così sai cosa stai scegliendo.',
@@ -17,19 +18,33 @@ const defaults = {
   contact_kicker: 'PARLIAMONE, SENZA IMPEGNO', contact_title: 'La prossima auto', contact_text: 'Raccontaci cosa stai cercando. Ti aiutiamo a capire se abbiamo l’auto giusta per te.', contact_button: 'Continua su WhatsApp',
   phone: '', email: '', address: '', opening_hours: '', instagram: '',
   footer_text: 'Auto usate, ricontrollate, pronte a ripartire.',
-  seo_title: 'AutoAdrian — Usate, ricontrollate, pronte a ripartire.',
-  seo_description: 'Auto usate ricontrollate e sistemate con cura da AutoAdrian.',
-  og_title: 'AutoAdrian — Usate, ricontrollate, pronte a ripartire.',
-  og_description: 'Auto usate ricontrollate e sistemate con cura da AutoAdrian.',
+  seo_title: 'AutoAdrianMotors — Usate, ricontrollate, pronte a ripartire.',
+  seo_description: 'Auto usate ricontrollate e sistemate con cura da AutoAdrianMotors.',
+  og_title: 'AutoAdrianMotors — Usate, ricontrollate, pronte a ripartire.',
+  og_description: 'Auto usate ricontrollate e sistemate con cura da AutoAdrianMotors.',
   og_image: '',
   primary_color: '#c9342e'
 };
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
+const renameBrand = text => typeof text === 'string' ? text.replace(/AutoAdrian(?!Motors)/g, 'AutoAdrianMotors').replace(/AUTOADRIAN(?!MOTORS)/g, 'AUTOADRIANMOTORS') : text;
+function updateBrand(data) {
+  const result = {...data};
+  for (const key of Object.keys(defaults)) {
+    if (!['phone','email','address','opening_hours','instagram','hero_image','og_image','primary_color'].includes(key)) result[key] = renameBrand(result[key]);
+  }
+  if (result.visual_layout && typeof result.visual_layout === 'object') {
+    result.visual_layout = Object.fromEntries(Object.entries(result.visual_layout).map(([key, value]) => [
+      key, value && !Array.isArray(value) && typeof value === 'object' && typeof value.text === 'string'
+        ? {...value, text:renameBrand(value.text)} : value
+    ]));
+  }
+  return result;
+}
 
 export async function onRequestGet({ env }) {
   if (!env.DB) return json({ error: 'Database D1 non configurato.' }, 503);
   const row = await env.DB.prepare('SELECT data FROM site_settings WHERE id = ?').bind('main').first();
-  try { return json({ ...defaults, ...(row ? JSON.parse(row.data) : {}) }); }
+  try { return json(updateBrand({ ...defaults, ...(row ? JSON.parse(row.data) : {}) })); }
   catch { return json(defaults); }
 }
 
@@ -47,7 +62,9 @@ export async function onRequestPut({ request, env }) {
     if (key === 'primary_color' && !/^#[0-9a-f]{6}$/i.test(value)) return json({ error: 'Il colore va indicato nel formato esadecimale #RRGGBB.' }, 400);
     data[key] = value.slice(0, key.includes('description') || key.includes('text') ? 1000 : 300);
   }
-  await env.DB.prepare('INSERT INTO site_settings (id, data, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP) ON CONFLICT(id) DO UPDATE SET data=excluded.data, updated_at=CURRENT_TIMESTAMP').bind('main', JSON.stringify(data)).run();
-  return json(data);
+  data.visual_layout = sanitizeVisualLayout(input?.visual_layout);
+  const updated = updateBrand(data);
+  await env.DB.prepare('INSERT INTO site_settings (id, data, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP) ON CONFLICT(id) DO UPDATE SET data=excluded.data, updated_at=CURRENT_TIMESTAMP').bind('main', JSON.stringify(updated)).run();
+  return json(updated);
 }
 

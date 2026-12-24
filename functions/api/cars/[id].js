@@ -33,9 +33,9 @@ export async function onRequestPatch({ request, env, params }) {
   const previous = await env.DB.prepare('SELECT id, image, images_json FROM cars WHERE id=?').bind(params.id).first();
   if (!previous) return json({ error: 'Annuncio non trovato.' }, 404);
   car.status = input.status === 'draft' ? 'draft' : 'published';
-  const result = await env.DB.prepare("UPDATE cars SET brand=?, model=?, price=?, year=?, km=?, fuel=?, gear=?, category=?, image=?, images_json=?, description=?, work_notes=?, status=?, tag='RICONTROLLATA AUTOADRIAN', updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(car.brand, car.model, car.price, car.year, car.km, car.fuel, car.gear, car.category, car.image, JSON.stringify(car.images), car.description, car.work_notes, car.status, params.id).run();
+  const result = await env.DB.prepare("UPDATE cars SET brand=?, model=?, price=?, year=?, km=?, fuel=?, gear=?, category=?, image=?, images_json=?, description=?, work_notes=?, status=?, tag='RICONTROLLATA AUTOADRIANMOTORS', updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(car.brand, car.model, car.price, car.year, car.km, car.fuel, car.gear, car.category, car.image, JSON.stringify(car.images), car.description, car.work_notes, car.status, params.id).run();
   if (result.meta.changes) await removeUnusedMedia(env, parseImages(previous).concat(previous.image || '').filter(url => !car.images.includes(url)), params.id);
-  return result.meta.changes ? json({ ...car, id: params.id, tag: 'RICONTROLLATA AUTOADRIAN' }) : json({ error: 'Annuncio non trovato.' }, 404);
+  return result.meta.changes ? json({ ...car, id: params.id, tag: 'RICONTROLLATA AUTOADRIANMOTORS' }) : json({ error: 'Annuncio non trovato.' }, 404);
 }
 
 export async function onRequestDelete({ request, env, params }) {

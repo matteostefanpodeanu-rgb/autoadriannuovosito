@@ -1,4 +1,3 @@
-keep_vars = true
 name = "autoadriannuovosito"
 main = "worker.js"
 compatibility_date = "2026-12-22"

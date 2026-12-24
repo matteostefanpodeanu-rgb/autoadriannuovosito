@@ -1,4 +1,5 @@
-name = "autoadriannuovosito"
+keep_vars = true
+name = "autoadrianmotors"
 main = "worker.js"
 compatibility_date = "2026-12-22"
 

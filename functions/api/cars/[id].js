@@ -1,5 +1,6 @@
 import { isAdmin } from '../../_shared/auth.js';
 import { deleteGitHubMedia } from '../../_shared/github-media.js';
+import { ensureCarSchema } from '../../_shared/car-schema.js';
 
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 const keys = ['brand', 'model', 'price', 'year', 'km', 'fuel', 'gear', 'category', 'description', 'work_notes'];
@@ -9,7 +10,8 @@ async function removeUnusedMedia(env, candidates, excludeId) {
   const { results = [] } = await env.DB.prepare('SELECT id, image, images_json FROM cars WHERE id != ?').bind(excludeId || '').all();
   const referenced = new Set(results.flatMap(row => parseImages(row).concat(row.image || '')).filter(Boolean));
   const unused = [...new Set(candidates.filter(url => url && !referenced.has(url)))];
-  await deleteGitHubMedia(env, unused);
+  try { await deleteGitHubMedia(env, unused); }
+  catch (error) { console.error('Media cleanup failed after database update', error); }
 }
 function normalize(input) {
   const car = Object.fromEntries(keys.map(key => [key, input?.[key]]));
@@ -30,6 +32,7 @@ export async function onRequestPatch({ request, env, params }) {
   let input; try { input = await request.json(); } catch { return json({ error: 'Richiesta non valida.' }, 400); }
   const car = normalize(input);
   if (!car) return json({ error: 'Controlla i dati obbligatori dell’annuncio e le foto.' }, 400);
+  await ensureCarSchema(env.DB);
   const previous = await env.DB.prepare('SELECT id, image, images_json FROM cars WHERE id=?').bind(params.id).first();
   if (!previous) return json({ error: 'Annuncio non trovato.' }, 404);
   car.status = input.status === 'draft' ? 'draft' : 'published';
@@ -40,6 +43,8 @@ export async function onRequestPatch({ request, env, params }) {
 
 export async function onRequestDelete({ request, env, params }) {
   if (!await isAdmin(request, env)) return json({ error: 'Accesso gestori richiesto.' }, 401);
+  if (!env.DB) return json({ error: 'Database D1 non configurato.' }, 503);
+  await ensureCarSchema(env.DB);
   const previous = await env.DB.prepare('SELECT id, image, images_json FROM cars WHERE id=?').bind(params.id).first();
   if (!previous) return json({ error: 'Annuncio non trovato.' }, 404);
   const result = await env.DB.prepare('DELETE FROM cars WHERE id=?').bind(params.id).run();

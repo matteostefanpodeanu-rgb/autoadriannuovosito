@@ -20,7 +20,9 @@ export default {
     else if (url.pathname === '/api/settings') handlers = settings;
     else {
       const match = url.pathname.match(/^\/api\/cars\/([^/]+)$/);
-      if (match) {
+      const photo = url.pathname.match(/^\/api\/media\/([a-f0-9-]+)$/i);
+      if (photo) { handlers = media; params.id = photo[1]; }
+      else if (match) {
         try { params.id = decodeURIComponent(match[1]); }
         catch { return json({ error: 'ID annuncio non valido.' }, 400); }
         handlers = carById;

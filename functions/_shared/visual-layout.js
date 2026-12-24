@@ -11,7 +11,7 @@ export function sanitizeVisualLayout(input) {
     if (!ids.has(id) || !value || typeof value !== 'object' || Array.isArray(value)) continue;
     const item = {};
     if (textIds.includes(id) && typeof value.text === 'string') item.text = value.text.slice(0, 1000);
-    if (imageIds.includes(id) && typeof value.src === 'string' && /^(https:\/\/[^\s]+|\/media\/editorial\/[a-z0-9._-]+)$/i.test(value.src)) item.src = value.src.slice(0, 2000);
+    if (imageIds.includes(id) && typeof value.src === 'string' && /^(https:\/\/[^\s]+|\/media\/editorial\/[a-z0-9._-]+|\/api\/media\/[a-f0-9-]{36})$/i.test(value.src)) item.src = value.src.slice(0, 2000);
     if (typeof value.color === 'string' && /^#[0-9a-f]{6}$/i.test(value.color)) item.color = value.color;
     if (sectionIds.includes(id) && typeof value.background === 'string' && /^#[0-9a-f]{6}$/i.test(value.background)) item.background = value.background;
     if (textIds.includes(id) && [400,500,600,700,800].includes(value.weight)) item.weight = value.weight;

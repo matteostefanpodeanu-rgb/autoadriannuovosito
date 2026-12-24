@@ -2,6 +2,7 @@ import { isAdmin } from '../../_shared/auth.js';
 import { deleteGitHubMedia } from '../../_shared/github-media.js';
 import { ensureCarSchema } from '../../_shared/car-schema.js';
 import { makeCarCopy } from '../../_shared/car-copy.js';
+import { deleteStoredMedia } from '../media.js';
 
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 const keys = ['brand', 'model', 'price', 'year', 'km', 'fuel', 'gear', 'category', 'description', 'work_notes'];
@@ -11,6 +12,8 @@ async function removeUnusedMedia(env, candidates, excludeId) {
   const { results = [] } = await env.DB.prepare('SELECT id, image, images_json FROM cars WHERE id != ?').bind(excludeId || '').all();
   const referenced = new Set(results.flatMap(row => parseImages(row).concat(row.image || '')).filter(Boolean));
   const unused = [...new Set(candidates.filter(url => url && !referenced.has(url)))];
+  try { await deleteStoredMedia(env, unused); }
+  catch (error) { console.error('Stored media cleanup failed', error); }
   try { await deleteGitHubMedia(env, unused); }
   catch (error) { console.error('Media cleanup failed after database update', error); }
 }
@@ -20,9 +23,10 @@ function normalize(input) {
   car.gear ||= 'Non specificato'; car.category ||= 'Altro';
   car.price = Number(car.price); car.year = Number(car.year); car.km = Number(car.km);
   const requested = Array.isArray(input?.images) ? input.images : [];
-  car.images = [...new Set(requested.filter(value => typeof value === 'string' && (/^https:\/\//i.test(value) || /^\/media\/cars\/[a-f0-9-]+\.(jpg|png|webp|avif)$/i.test(value))))].slice(0, 20);
+  const validPhoto = value => typeof value === 'string' && value.length <= 1500 && (/^https:\/\//i.test(value) || /^\/media\/cars\/[a-f0-9-]+\.(jpg|png|webp|avif)$/i.test(value) || /^\/api\/media\/[a-f0-9-]{36}$/i.test(value));
+  car.images = [...new Set(requested.filter(validPhoto))].slice(0, 20);
   if (!car.images.length && typeof input?.image === 'string' && input.image) car.images = [input.image];
-  if (car.images.some(value => value.length > 1500 || (!/^https:\/\//i.test(value) && !/^\/media\/cars\/[a-f0-9-]+\.(jpg|png|webp|avif)$/i.test(value)))) return null;
+  if (car.images.some(value => !validPhoto(value))) return null;
   car.image = car.images[0] || '';
   if (!car.brand || !car.model || !Number.isInteger(car.price) || car.price < 0 || !Number.isInteger(car.year) || car.year < 1950 || car.year > 2100 || !Number.isInteger(car.km) || car.km < 0 || !car.fuel || !car.gear || !car.category || car.description.length > 2000 || car.work_notes.length > 2000) return null;
   return car;

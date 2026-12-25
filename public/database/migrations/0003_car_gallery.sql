@@ -1,0 +1,1 @@
+ALTER TABLE cars ADD COLUMN images_json TEXT NOT NULL DEFAULT '[]';

@@ -1,0 +1,45 @@
+:root{--red:#e10600}
+.car-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:26px}
+.car-grid .car-card{display:flex;flex-direction:column;gap:0;background:#111114;border:1px solid #ffffff1a;border-radius:16px;overflow:hidden;transition:border-color .3s,box-shadow .5s,transform .3s ease-out}
+.car-grid .car-card:hover{border-color:var(--red);box-shadow:0 24px 60px #e1060030}
+.car-grid .car-photo{aspect-ratio:4/3;box-shadow:none;background:#1b1b1f}
+.car-grid .car-info{display:flex;flex-direction:column;flex:1;gap:12px;padding:22px}
+.car-grid .car-brand{color:#ff4b45;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.car-grid .car-title{color:#fff;font:700 26px/1.15 var(--sans,system-ui,sans-serif);text-transform:none}
+.car-grid .car-meta{gap:8px}.car-grid .car-meta span{color:#ddd;background:#ffffff0d;border:0;border-radius:20px;padding:5px 12px;font-size:13px}
+.car-grid .car-meta span:before{content:none}
+.car-grid .car-price-row{margin-top:auto;padding-top:14px;border-top:1px solid #ffffff1a}
+.car-grid .car-price{color:#fff;font-size:30px}
+.car-grid .details-link{background:var(--red);color:#fff;border:0;border-radius:10px;padding:14px;font-weight:700;cursor:pointer}
+.car-grid .card-arrow{display:none}
+@media(min-width:900px){.car-grid .car-card:first-child{grid-column:1/-1;display:grid;grid-template-columns:1.7fr 1fr}
+.car-grid .car-card:first-child .car-photo{aspect-ratio:auto;min-height:460px}
+.car-grid .car-card:first-child .car-photo img{position:absolute;inset:0}
+.car-grid .car-card:first-child .car-info{justify-content:center;padding:44px}.car-grid .car-card:first-child .car-price-row{margin-top:8px}}
+.spec{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:20px 0}.spec div{padding:12px;background:#ffffff0d;border-radius:10px}.spec dt{color:#aaa;font-size:12px}.spec dd{margin:2px 0 0;font-weight:700}
+.contact{align-items:center}
+.contact-channels{gap:12px;justify-items:stretch;max-width:440px}.contact-channels a{padding:16px 20px;background:#ffffff0a;border:1px solid #ffffff1f;border-left:3px solid var(--red);border-radius:10px;overflow-wrap:anywhere}
+.contact .contact-form{grid-template-columns:1fr 1fr;gap:18px;background:#111114f2;border-radius:20px;border:1px solid #ffffff1f;border-top:4px solid var(--red)}
+.contact-form>*,.contact-form .extra>*{grid-column:1/-1;margin:0}.contact-form .extra{display:contents}
+.contact-form .form-heading{order:0;font-size:22px;font-weight:700}
+.contact .contact-form label{gap:8px;font-size:13px;font-weight:600}
+.contact .contact-form input,.contact .contact-form select,.contact .contact-form textarea{box-sizing:border-box;min-height:50px;padding:12px 14px;background:#1c1c21;color:#fff;border:1px solid #ffffff24;border-radius:10px;font-size:16px}
+.contact-form label:has(#contact-name){order:1;grid-column:span 1}.contact-form .f-contact{order:2;grid-column:span 1}
+.contact-form .f-type{order:3;grid-column:span 1}.contact-form label:has(#contact-car){order:4;grid-column:span 1}
+.contact-form label:has(textarea){order:5}.contact .contact-form .f-privacy{order:6;display:flex;gap:10px;align-items:center}
+.contact .contact-form .f-privacy input{width:20px;min-height:20px}
+.contact-form .primary-action{order:7;justify-content:center;border-radius:10px;min-height:54px}
+.contact-form #contact-send{order:8;background:transparent;border:1px solid #fff5;color:#fff}
+.contact-form [role=status],.contact-form #whatsapp-status{order:9;font-size:14px}
+@media(max-width:700px){.contact .contact-form>*,.contact .contact-form .extra>*{grid-column:1/-1!important}}
+.consent{position:fixed;z-index:999;inset:auto 16px 16px;max-width:560px;padding:22px;background:#111114;color:#fff;border:1px solid var(--red);border-radius:16px}
+.consent button{min-width:130px;margin:8px 8px 0 0;padding:11px;border:0;border-radius:8px;background:#fff;color:#000;font-weight:700;cursor:pointer}.consent label{display:block;margin-top:8px}
+.legal-line{display:block;width:100%;font-size:13px;color:#aaa}.legal-line a,.legal-line button{color:#fff;background:none;border:0;padding:0;margin-right:14px;font:inherit;text-decoration:underline;cursor:pointer}
+.legal-page{max-width:70ch;margin:auto;padding:32px 20px}.legal-page a{color:#fff}
+.font-sistema{--display:system-ui,sans-serif;--sans:system-ui,sans-serif}.font-serif{--display:Georgia,serif;--sans:Georgia,serif}
+.no-anim .car-card{animation:none!important}.hp{position:absolute;left:-9999px}
+.ignition .engine{position:absolute;bottom:9%;left:0;right:0;display:grid;justify-items:center;gap:12px;z-index:5}
+.engine button{padding:16px 34px;border-radius:40px;border:0;background:var(--red);color:#fff;font-weight:800;cursor:pointer}.engine button+button{background:none;padding:4px;text-decoration:underline;font-weight:400}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+.car-grid .car-card{animation:rise linear both;animation-timeline:view();animation-range:entry 0% cover 28%}
+@keyframes rise{from{opacity:0;translate:0 70px;scale:.95}to{opacity:1;translate:0;scale:1}}}}

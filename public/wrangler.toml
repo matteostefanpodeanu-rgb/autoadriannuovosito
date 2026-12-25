@@ -1,0 +1,22 @@
+keep_vars = true
+name = "autoadrianmotors"
+main = "worker.js"
+compatibility_date = "2026-12-22"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "autoadrian-db"
+database_id = "cfe92aba-5063-4060-a66f-c69ed2445d1e"
+migrations_dir = "database/migrations"
+
+[ai]
+binding = "AI"
+remote = true
+
+[vars]
+AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api", "/api/*", "/sitemap.xml", "/robots.txt"]

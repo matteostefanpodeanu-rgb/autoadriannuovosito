@@ -2,9 +2,24 @@
 const $ = id => document.getElementById(id), say = t => $('msg').textContent = t;
 const tab = () => { const id = location.hash.slice(1) || 'richieste'; document.querySelectorAll('section').forEach(x => x.classList.toggle('on', x.id === id)); document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.hash === '#' + id)); };
 addEventListener('hashchange', tab); tab();
-const api = async (u, o) => { const r = await fetch(u, o), d = await r.json(); if (!r.ok) { say(r.status === 401 ? 'Accedi prima da “Accesso e annunci”.' : d.error); throw new Error(d.error); } return d; };
+const api = async (u, o) => { const r = await fetch(u, o), d = await r.json().catch(() => null);
+  if (d === null) { say(`Errore ${r.status} su ${u}: il server non riconosce questa funzione. Premi “Controlla il sistema”.`); throw new Error('risposta non valida'); } if (!r.ok) { say(r.status === 401 ? 'Accedi prima da “Accesso e annunci”.' : d.error); throw new Error(d.error); } return d; };
 const send = (u, method, body) => api(u, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 const el = (tag, text) => { const n = document.createElement(tag); n.textContent = text; return n; };
+$('check').onclick = async () => {
+  const ask = async (u, o) => { try { const r = await fetch(u, { cache: 'no-store', ...o }); return { s: r.status, d: await r.json().catch(() => null) }; } catch { return { s: 0, d: null }; } };
+  const s = await ask('/api/session'), l = await ask('/api/lead');
+  let t;
+  if (!s.d) t = 'Le funzioni del server non rispondono: il sito è pubblicato come file statici. Va pubblicato con “wrangler deploy”.';
+  else if (!l.d) t = `La funzione richieste non è pubblicata (errore ${l.s}): online c’è una versione vecchia dei file.`;
+  else if (l.s === 401) t = 'La funzione richieste è attiva, ma non hai fatto l’accesso in “Annunci e contenuti”.';
+  else if (l.s !== 200) t = `Errore ${l.s}: controlla che il database D1 sia collegato con il nome DB.`;
+  else {
+    const p = await ask('/api/lead', { method: 'POST', body: JSON.stringify({ name: 'Prova di sistema', contact: '00000', privacy: true }) });
+    t = p.s === 200 ? 'Tutto funziona: ho creato una “Prova di sistema”. Ricarica la pagina per vederla, poi eliminala.' : `Il salvataggio fallisce (errore ${p.s}). ${p.d?.error || ''}`;
+  }
+  say(t);
+};
 const leads = await api('/api/lead');
 const settings = await api('/api/settings');
 const month = new Date().toISOString().slice(0, 7);

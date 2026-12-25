@@ -11,3 +11,5 @@ export async function costs({ request, env }) {
   }
   return json((await env.DB.prepare('SELECT * FROM car_costs').all()).results);
 }
+
+export { costs as onRequestGet, costs as onRequestPut };

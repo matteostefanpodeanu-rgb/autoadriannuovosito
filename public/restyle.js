@@ -84,7 +84,9 @@ fetch('/api/settings').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(s 
     const href = e.target.closest('a')?.getAttribute('href') || '';
     if (/^(tel:|mailto:)/.test(href)) { window.gtag?.('event', 'contact', {method: href.split(':')[0]}); window.fbq?.('track', 'Contact'); }
   });
-  form?.addEventListener('submit', () => { window.gtag?.('event', 'contact', {method:'whatsapp'}); window.fbq?.('track', 'Contact'); });
+  form?.addEventListener('submit', () => { const v = n => form.querySelector('[name=' + n + ']');
+    if (v('contact')?.value.trim().length >= 5 && v('privacy').checked) form.querySelector('.extra > button').click();
+    window.gtag?.('event', 'contact', {method:'whatsapp'}); window.fbq?.('track', 'Contact'); });
   const foot = document.querySelector('footer');
   if (foot) {
     const line = document.createElement('div'); line.className = 'legal-line';

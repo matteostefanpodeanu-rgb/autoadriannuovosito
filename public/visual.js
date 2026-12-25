@@ -46,9 +46,9 @@
       if (value.weight) node.style.fontWeight = String(value.weight);
       if (value.spacing && ['inventory','contact'].includes(id)) node.style.paddingBlock = value.spacing + 'px';
       if (id === 'hero') {
-        node.style.setProperty('--scene-duration', (value.sceneSeconds || 9) + 's');
+        node.style.setProperty('--scene-duration', (value.sceneSeconds || 7) + 's');
         node.style.setProperty('--camera-zoom', String(value.cameraZoom || 1.09));
-        window.dispatchEvent(new CustomEvent('autoadrian:timing', {detail:value.sceneSeconds || 9}));
+        window.dispatchEvent(new CustomEvent('autoadrian:timing', {detail:value.sceneSeconds || 7}));
       }
       if (node.dataset.kind === 'image' && (value.brightness || value.saturation != null || value.contrast)) {
         node.style.filter = 'brightness(' + (value.brightness ?? 1) + ') saturate(' + (value.saturation ?? 1) + ') contrast(' + (value.contrast ?? 1) + ')';
@@ -59,7 +59,7 @@
         else node.style.setProperty('--scene-position', position);
       } else if (node.dataset.kind === 'image' && node.tagName !== 'IMG') node.style.removeProperty('--scene-position');
       if (node.dataset.kind === 'image' && node.tagName !== 'IMG' && value.positionX == null && value.positionY == null) {
-        node.style.setProperty('--scene-position', id === 'hero-image-1' ? 'center 58%' : 'center 55%');
+        node.style.setProperty('--scene-position', id === 'hero-image-2' ? 'center 62%' : 'center center');
       }
       node.classList.toggle('visual-hidden', value.hidden === true);
       node.classList.remove('visual-motion-none','visual-motion-fade','visual-motion-rise','visual-motion-cinema','visual-wait','visual-in');

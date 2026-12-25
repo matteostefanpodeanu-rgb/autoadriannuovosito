@@ -1,140 +1,185 @@
 (() => {
-  const stage = document.querySelector('.cinematic-stage');
-  const canvas = stage?.querySelector('canvas');
-  const ctx = canvas?.getContext('2d', {alpha:false});
-  if (!ctx) return;
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const root = document.documentElement;
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
   const editor = new URLSearchParams(location.search).get('editor') === '1';
-  const hero = document.querySelector('.cinema');
-  const palettes = [
-    [[255,69,55],[255,157,72],[180,48,142],[57,66,169]],
-    [[255,105,47],[255,201,101],[203,52,79],[106,45,128]],
-    [[185,57,255],[255,88,150],[75,90,255],[31,172,211]]
-  ];
-  let colors = palettes[0].map(c => [...c]), target = 0;
-  let w = 1, h = 1, scroll = 0, pointerX = 0, pointerY = 0, px = 0, py = 0;
-  let raf = 0, last = 0, drawn = 0, time = 0, flowFrame = 0;
-  const grain = document.createElement('canvas');
-  grain.width = grain.height = 140;
-  const g = grain.getContext('2d');
-  const pixels = g.createImageData(140,140);
-  for (let i = 0; i < pixels.data.length; i += 4) {
-    const n = Math.random() * 255;
-    pixels.data[i] = pixels.data[i+1] = pixels.data[i+2] = n;
-    pixels.data[i+3] = 255;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const still = () => editor || (window.autoMotionPaused ? window.autoMotionPaused() : reduce.matches);
+  const clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n));
+  const set = (el, name, value) => el.style.setProperty(name, value);
+
+  const ignition = $('.ignition');
+  let seen = false;
+  try { seen = sessionStorage.getItem('aam-ignition') === '1'; sessionStorage.setItem('aam-ignition', '1'); } catch {}
+  if (editor || reduce.matches || seen) { ignition.remove(); root.classList.add('lit'); }
+  else {
+    const finish = () => { root.classList.add('lit'); ignition.classList.add('off'); setTimeout(() => ignition.remove(), 900); };
+    const t = setTimeout(finish, 1900);
+    ignition.addEventListener('click', () => { clearTimeout(t); finish(); });
   }
-  g.putImageData(pixels,0,0);
-  stage.querySelector('.film-grain').style.backgroundImage = 'url(' + grain.toDataURL() + ')';
-  function resize() {
-    w = innerWidth; h = innerHeight;
-    const ratio = Math.min(devicePixelRatio || 1, 1.35);
-    canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio);
-    ctx.setTransform(ratio,0,0,ratio,0,0);
-    draw();
+  const bar = $('.topbar');
+  const solid = () => bar.classList.toggle('solid', scrollY > 40);
+  addEventListener('scroll', solid, {passive:true}); solid();
+  if (editor) return;
+  root.classList.add('motion-ready');
+
+  const cinema = $('.cinema'), pin = $('.cinema-pin'), road = $('.trust-strip'), method = $('.method');
+  const rig = $('.rig'), steps = $$('.method-steps > div'), spots = $$('.spot');
+  const ribbonA = $('.ribbon-a .ribbon-track'), ribbonB = $('.ribbon-b .ribbon-track');
+  const needle = $('.needle'), tachArc = $('.tach .rev-arc'), footer = $('footer');
+
+  // Repeat the three claims so both ribbons loop without gaps (copies are not editable).
+  function buildRibbons() {
+    ribbonA.querySelectorAll('.copy').forEach(n => n.remove());
+    ribbonB.textContent = '';
+    const source = ribbonA.querySelector('.ribbon-set');
+    const copy = () => {
+      const c = source.cloneNode(true);
+      c.classList.add('copy'); c.setAttribute('aria-hidden', 'true');
+      c.querySelectorAll('[data-edit]').forEach(n => { n.removeAttribute('data-edit'); n.removeAttribute('data-kind'); });
+      return c;
+    };
+    for (let i = 0; i < 3; i++) ribbonA.append(copy());
+    for (let i = 0; i < 4; i++) ribbonB.append(copy());
   }
-  function rgba(c,a) { return 'rgba(' + c.map(Math.round).join(',') + ',' + a + ')'; }
-  function bloom(x,y,r,c,a) {
-    const gradient = ctx.createRadialGradient(x,y,0,x,y,r);
-    gradient.addColorStop(0,rgba(c,a));
-    gradient.addColorStop(.42,rgba(c,a*.42));
-    gradient.addColorStop(1,rgba(c,0));
-    ctx.fillStyle = gradient; ctx.fillRect(x-r,y-r,r*2,r*2);
-  }
-  function draw() {
-    const t = time, p = scroll;
-    const base = ctx.createLinearGradient(0,h,w,0);
-    base.addColorStop(0,'#100e19'); base.addColorStop(.5,'#201221'); base.addColorStop(1,'#101629');
-    ctx.fillStyle = base; ctx.fillRect(0,0,w,h);
-    if (hero.style.backgroundColor) {
-      ctx.save(); ctx.globalAlpha = .35;
-      ctx.fillStyle = hero.style.backgroundColor; ctx.fillRect(0,0,w,h); ctx.restore();
-    }
-    const dx = px * w * .07, dy = py * h * .06;
-    bloom(w*(.76 + .06*Math.sin(t*.21)) + dx,h*(.36 + .10*Math.cos(t*.17)) + dy,Math.max(w,h)*.61,colors[0],.72);
-    bloom(w*(.92 - .12*p) - dx,h*(.72 + .08*Math.sin(t*.23)),Math.max(w,h)*.48,colors[2],.54);
-    bloom(w*(.42 + .12*p),h*(.12 + .14*Math.cos(t*.19)),Math.max(w,h)*.38,colors[3],.48);
-    ctx.save();
-    ctx.globalCompositeOperation = 'screen';
-    const unit = Math.max(w,h);
-    function point(u, offset, layer) {
-      return h*(.75 - .52*u + .19*Math.sin(u*4.7 + t*.25 + layer*.35 + p*2.7)) +
-        offset + dy + h*.08*Math.sin(u*7.5 - t*.19 + layer*.5);
-    }
-    function trace(offset,layer,reverse) {
-      const count = 48;
-      for (let j = 0; j <= count; j++) {
-        const u = reverse ? 1-j/count : j/count;
-        const x = (u*1.35-.18)*w + dx;
-        const y = point(u,offset,layer);
-        if (j === 0 && !reverse) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-      }
-    }
-    for (let layer = 0; layer < 5; layer++) {
-      const offset = (layer-2)*h*.075;
-      const thickness = h*(.10 + layer*.012);
-      const ink = ctx.createLinearGradient(0,0,w,h*.3);
-      ink.addColorStop(0,rgba(colors[3],0));
-      ink.addColorStop(.25,rgba(colors[3],.12));
-      ink.addColorStop(.53,rgba(colors[2],.32));
-      ink.addColorStop(.78,rgba(colors[layer%2],.58));
-      ink.addColorStop(1,rgba(colors[1],.12));
-      ctx.beginPath(); trace(offset,layer,false); trace(offset+thickness,layer,true);
-      ctx.closePath(); ctx.fillStyle = ink; ctx.fill();
-      for (let line = 0; line < 6; line++) {
-        ctx.beginPath(); trace(offset + thickness*line/6,layer,false);
-        ctx.strokeStyle = rgba(colors[line%2 ? 1 : 0], .06 + line*.023);
-        ctx.lineWidth = line === 0 ? 1.3 : .65; ctx.stroke();
-      }
-    }
-    bloom(w*.79+dx,h*.36+dy,unit*.12,colors[1],.24);
-    ctx.restore();
-  }
-  function tick(now) {
-    raf = 0;
-    if (document.hidden) return;
-    const paused = typeof window.autoMotionPaused === 'function' && window.autoMotionPaused();
-    const dt = last ? Math.min(50,now-last) : 0; last = now;
-    if (!motion.matches && !paused && !editor) time += dt/1000;
-    for (let c=0;c<colors.length;c++) for (let j=0;j<3;j++)
-      colors[c][j] += (palettes[target][c][j]-colors[c][j]) * (motion.matches || paused || editor ? 1 : .075);
-    px += (pointerX-px)*.045; py += (pointerY-py)*.045;
-    if (now - drawn > 30 || motion.matches || paused || editor) { draw(); drawn = now; }
-    if (!motion.matches && !paused && !editor) raf = requestAnimationFrame(tick);
-  }
-  function request() { if (!raf && !document.hidden) { last = 0; raf = requestAnimationFrame(tick); } }
-  function updateFlow() {
-    flowFrame = 0;
-    const max = document.documentElement.scrollHeight-innerHeight;
-    if (!pausedNow() || editor) scroll = max > 0 ? Math.max(0,Math.min(1,scrollY/max)) : 0;
-    const local = Math.min(1,Math.max(0,scrollY/Math.max(1,innerHeight)));
-    if (!motion.matches && !editor && !pausedNow()) {
-      hero.style.setProperty('--hero-flow', String(local));
-      document.querySelectorAll('.flow-layer').forEach((el,i) => {
-        const rect = el.getBoundingClientRect();
-        const v = Math.max(-1,Math.min(1,(rect.top+rect.height/2-innerHeight/2)/innerHeight));
-        el.style.setProperty('--flow-y', (v*(i%2 ? -25 : 35))+'px');
-        el.style.setProperty('--flow-x', (v*(i%2 ? 12 : -12))+'px');
+
+  // Titles come in letter by letter, like a speedometer filling up.
+  function split() {
+    $$('h1 [data-edit], h2 [data-edit]').forEach(node => {
+      if (node.querySelector('.ch')) return;
+      const text = node.textContent;
+      node.setAttribute('aria-label', text);
+      node.textContent = '';
+      let i = 0;
+      text.split(/(\s+)/).forEach(word => {
+        if (!word.trim()) { node.append(word); return; }
+        const w = document.createElement('span'); w.className = 'word'; w.setAttribute('aria-hidden', 'true');
+        [...word].forEach(letter => {
+          const c = document.createElement('span'); c.className = 'ch'; c.textContent = letter;
+          set(c, '--i', i++); w.append(c);
+        });
+        node.append(w);
       });
-    }
-    request();
+    });
+    buildRibbons();
   }
-  function pausedNow() { return typeof window.autoMotionPaused === 'function' && window.autoMotionPaused(); }
-  function queueFlow() { if (!flowFrame) flowFrame = requestAnimationFrame(updateFlow); }
-  if (!editor) document.querySelectorAll('.section-heading,.method-copy,.contact-copy,.contact-form,.inventory-tools,.trust-strip').forEach(el => el.classList.add('flow-layer'));
-  window.addEventListener('scroll',queueFlow,{passive:true});
-  window.addEventListener('resize',() => { resize(); queueFlow(); },{passive:true});
-  window.addEventListener('pointermove',event => {
-    if (motion.matches || pausedNow() || event.pointerType !== 'mouse') return;
-    pointerX = (event.clientX/w-.5)*2; pointerY = (event.clientY/h-.5)*2;
-  },{passive:true});
-  window.addEventListener('pointerleave',() => { pointerX = pointerY = 0; });
-  document.querySelectorAll('[data-go-scene]').forEach(button => button.addEventListener('click',() => {
-    target = Number(button.dataset.goScene); request();
-  }));
-  window.addEventListener('autoadrian:scene',event => { target = Number(event.detail) || 0; request(); });
-  document.querySelector('.pause-scene').addEventListener('click',() => { cancelAnimationFrame(raf); raf=0; request(); });
-  motion.addEventListener('change',() => { cancelAnimationFrame(raf); raf=0; request(); });
-  document.addEventListener('visibilitychange',() => { cancelAnimationFrame(raf); raf=0; request(); });
-  new MutationObserver(request).observe(hero,{attributes:true,attributeFilter:['style']});
-  resize(); queueFlow(); request();
+
+  const seeing = new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('is-visible'); seeing.unobserve(e.target); }
+  }), {threshold:.08});
+  $$('.section-heading, .contact-copy, .contact-form, .method-copy').forEach(n => seeing.observe(n));
+  window.addEventListener('autoadrian:cars', () => $$('.car-card').forEach(card => { card.classList.add('card-wait'); seeing.observe(card); }));
+  let ready = false;
+  const start = () => { if (ready) return; ready = true; split(); };
+  window.addEventListener('autoadrian:ready', start);
+  setTimeout(start, 2500);
+
+  // Cursor works as a torch in the dark garage; cards tilt toward it.
+  let mx = .68, my = .55, tx = mx, ty = my, lastMove = -9999;
+  pin.addEventListener('pointermove', e => {
+    const r = pin.getBoundingClientRect();
+    tx = (e.clientX - r.left) / r.width; ty = (e.clientY - r.top) / r.height; lastMove = performance.now();
+  }, {passive:true});
+  const grid = $('#car-grid');
+  grid.addEventListener('pointermove', e => {
+    const card = e.target.closest('.car-card');
+    if (!card || e.pointerType !== 'mouse' || still()) return;
+    const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    set(card, '--rx', ((.5 - y) * 7) + 'deg'); set(card, '--ry', ((x - .5) * 9) + 'deg');
+    set(card, '--gx', x * 100 + '%'); set(card, '--gy', y * 100 + '%');
+  });
+  grid.addEventListener('pointerout', e => {
+    const card = e.target.closest('.car-card');
+    if (card && !card.contains(e.relatedTarget)) { set(card, '--rx', '0deg'); set(card, '--ry', '0deg'); }
+  });
+
+  // Dust in the headlights (hero) and light trails (road scene).
+  function surface(canvas) {
+    const ctx = canvas.getContext('2d'); const s = {canvas, ctx, w:0, h:0, on:true};
+    s.size = () => {
+      const d = Math.min(devicePixelRatio || 1, 1.5);
+      s.w = canvas.clientWidth; s.h = canvas.clientHeight;
+      canvas.width = s.w * d; canvas.height = s.h * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    };
+    s.size();
+    new IntersectionObserver(([e]) => s.on = e.isIntersecting).observe(canvas);
+    return s;
+  }
+  const dust = surface($('.dust')), trails = surface($('.trails'));
+  const motes = Array.from({length:90}, () => ({x:Math.random(), y:Math.random(), r:Math.random()*1.7+.3, v:Math.random()*.5+.2}));
+  const streaks = Array.from({length:46}, (_, i) => ({x:Math.random(), y:.08 + Math.random()*.86, len:.08+Math.random()*.3, v:.15+Math.random()*.55, red:i%2===0, t:Math.random()*2+.6}));
+  addEventListener('resize', () => { dust.size(); trails.size(); }, {passive:true});
+
+  let lastY = scrollY, speed = 0, offset = 0, last = 0, time = 0, scrolledOnce = false;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+    if (document.hidden) return;
+    const vh = innerHeight, y = scrollY;
+    const delta = y - lastY; lastY = y;
+    speed += (Math.min(1, Math.abs(delta) / 60) - speed) * .08;
+    const max = root.scrollHeight - vh;
+    set(root, '--progress', max > 0 ? y / max : 0);
+    const moving = !still();
+    set(root, '--speed', moving ? speed.toFixed(3) : 0);
+    const rev = moving ? clamp(.14 + speed * .86) : .14;
+    needle.setAttribute('transform', 'rotate(' + (-135 + rev * 270) + ' 50 50)');
+    tachArc.style.strokeDashoffset = String(100 - rev * 75);
+
+    // Method: scrubbed by scroll even when autoplay is paused, since the visitor drives it.
+    const m = method.getBoundingClientRect();
+    const mp = clamp(-m.top / Math.max(1, m.height - vh));
+    const step = mp < .3 ? 0 : mp < .66 ? 1 : 2;
+    steps.forEach((s, i) => s.classList.toggle('on', i === step));
+    spots.forEach((s, i) => s.classList.toggle('on', i === step));
+    method.dataset.step = step;
+    set(method, '--scan', mp);
+
+    if (!moving) return;
+    time += dt;
+    const h = cinema.getBoundingClientRect();
+    set(cinema, '--out', clamp(-h.top / Math.max(1, h.height - vh)).toFixed(4));
+    if (now - lastMove > 2500) { tx = .62 + Math.sin(time * .55) * .24; ty = .56 + Math.sin(time * .9) * .12; }
+    mx += (tx - mx) * .09; my += (ty - my) * .09;
+    set(pin, '--mx', (mx * 100).toFixed(2) + '%'); set(pin, '--my', (my * 100).toFixed(2) + '%');
+    set(pin, '--px', (mx - .5).toFixed(3)); set(pin, '--py', (my - .5).toFixed(3));
+
+    const rr = road.getBoundingClientRect();
+    if (rr.top < vh && rr.bottom > 0) {
+      set(road, '--pass', clamp((vh - rr.top) / (vh + rr.height)).toFixed(4));
+      offset += dt * 70 + Math.abs(delta) * .7;
+      const wa = ribbonA.firstElementChild.offsetWidth || 1;
+      ribbonA.style.transform = 'translate3d(' + (-(offset % wa)) + 'px,0,0)';
+      ribbonB.style.transform = 'translate3d(' + ((offset % wa) - wa) + 'px,0,0)';
+    }
+    const f = footer.getBoundingClientRect();
+    if (f.top < vh) set(footer, '--stretch', clamp((vh - f.top) / f.height).toFixed(3));
+
+    if (dust.on) {
+      const {ctx, w, h:dh} = dust; ctx.clearRect(0, 0, w, dh);
+      for (const p of motes) {
+        p.y -= p.v * dt * .045; p.x += Math.sin(time * p.v + p.y * 9) * dt * .008;
+        if (p.y < 0) { p.y = 1; p.x = Math.random(); }
+        const d = Math.hypot((p.x - mx) * w, (p.y - my) * dh);
+        ctx.fillStyle = 'rgba(220,232,255,' + clamp(1 - d / 380) * .8 + ')';
+        ctx.beginPath(); ctx.arc(p.x * w, p.y * dh, p.r, 0, 7); ctx.fill();
+      }
+    }
+    if (trails.on) {
+      const {ctx, w, h:th} = trails; ctx.clearRect(0, 0, w, th);
+      ctx.globalCompositeOperation = 'lighter';
+      for (const s of streaks) {
+        const dir = s.red ? 1 : -1;
+        s.x += dir * s.v * dt * (1 + speed * 7);
+        if (s.x > 1.4) s.x = -.4; if (s.x < -.4) s.x = 1.4;
+        const head = s.x * w, tail = head - dir * s.len * w * (1 + speed * 2.5);
+        const g = ctx.createLinearGradient(tail, 0, head, 0);
+        const c = s.red ? '255,42,31' : '214,230,255';
+        g.addColorStop(0, 'rgba(' + c + ',0)'); g.addColorStop(1, 'rgba(' + c + ',.75)');
+        ctx.strokeStyle = g; ctx.lineWidth = s.t; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(tail, s.y * th); ctx.lineTo(head, s.y * th); ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(frame);
 })();

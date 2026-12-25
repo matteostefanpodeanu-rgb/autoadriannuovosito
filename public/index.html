@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3f0e9">
+  <meta name="theme-color" content="#050507">
   <meta name="description" data-meta-description content="AutoAdrianMotors. Auto usate selezionate, ricontrollate e sistemate con cura. Scopri la nostra vetrina.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="AutoAdrianMotors — La strada ti aspetta">
@@ -13,16 +13,15 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anybody:ital,wdth,wght@0,50..150,300..900;1,50..150,300..900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/visual.css">
-  <link rel="stylesheet" href="/cinematic.css">
 </head>
 <body>
-  <div class="cinematic-stage" aria-hidden="true">
-    <canvas class="aurora-canvas"></canvas>
-    <div class="stage-grade"></div>
-    <div class="film-grain"></div>
+  <div class="ignition" aria-hidden="true">
+    <div class="beam beam-left"></div><div class="beam beam-right"></div>
+    <svg viewBox="0 0 200 200"><circle class="rev-track" cx="100" cy="100" r="84" pathLength="100"/><circle class="rev-arc" cx="100" cy="100" r="84" pathLength="100"/></svg>
+    <b>AutoAdrian<br>Motors</b>
   </div>
   <header class="topbar">
     <a class="brand" href="#home" aria-label="AutoAdrianMotors, torna all'inizio"><span class="brand-mark">A<span>·</span></span><span class="brand-name">AUTO<span>ADRIAN MOTORS</span></span></a>
@@ -33,33 +32,36 @@
   </header>
   <main>
     <section id="home" class="cinema" data-edit="hero" data-kind="section" data-label="Apertura" aria-label="Benvenuto in AutoAdrianMotors">
+      <div class="cinema-pin">
       <div class="cinema-frames" aria-hidden="true">
-        <div class="cinema-frame active" data-scene="0"></div>
-        <div class="cinema-frame" data-scene="1"></div>
-        <div class="cinema-frame" data-scene="2"></div>
+        <div class="cinema-frame active" data-scene="0" data-edit="hero-image-1" data-kind="image" data-label="Foto apertura 1"></div>
+        <div class="cinema-frame" data-scene="1" data-edit="hero-image-2" data-kind="image" data-label="Foto apertura 2"></div>
+        <div class="cinema-frame" data-scene="2" data-edit="hero-image-3" data-kind="image" data-label="Foto apertura 3"></div>
       </div>
+      <div class="torch" aria-hidden="true"></div>
+      <canvas class="dust" aria-hidden="true"></canvas>
       <div class="cinema-shade" aria-hidden="true"></div>
-      <div class="cinema-guides" aria-hidden="true"><span>ATELIER AUTOMOTIVE</span><i></i><span>01 — 03</span></div>
+      <div class="bars" aria-hidden="true"><i></i><i></i></div>
       <div class="cinema-content">
-        <div class="kicker intro-step"><span class="signal"></span><span data-edit="hero-kicker" data-kind="text" data-label="Soprattitolo">AUTOADRIANMOTORS · SELEZIONE USATO</span></div>
+        <div class="kicker intro-step"><span class="signal"></span><span data-edit="hero-kicker" data-kind="text" data-label="Soprattitolo">AutoAdrianMotors, selezione usato</span></div>
         <h1 class="intro-step"><span data-edit="hero-title" data-kind="text" data-label="Titolo apertura">La strada</span><br><em data-edit="hero-accent" data-kind="text" data-label="Titolo in evidenza">ti aspetta.</em></h1>
         <p class="intro-step" data-edit="hero-description" data-kind="text" data-label="Descrizione apertura">Auto usate selezionate, ricontrollate e sistemate con cura. La tua prossima guida comincia qui.</p>
         <div class="hero-actions intro-step"><a class="primary-action" href="#auto"><span data-edit="hero-action" data-kind="text" data-label="Pulsante principale">Esplora la selezione</span><span>↗</span></a><a class="quiet-action" href="#metodo"><span class="play-icon">↓</span><span data-edit="hero-secondary" data-kind="text" data-label="Pulsante metodo">Scopri il metodo</span></a></div>
       </div>
       <div class="scene-controls">
-        <div class="scene-label"><span class="scene-index">01</span><i></i><span>03</span><b id="scene-name">LUCE ROSSA</b></div>
-        <div class="scene-buttons" aria-label="Palette luminose">
-          <button data-go-scene="0" class="active" aria-label="Luce rossa" aria-current="true"></button>
-          <button data-go-scene="1" aria-label="Luce ambra"></button>
-          <button data-go-scene="2" aria-label="Luce viola"></button>
-          <button class="pause-scene" aria-label="Metti in pausa le animazioni" title="Pausa">Ⅱ</button>
+        <div class="scene-buttons" role="group" aria-label="Inquadrature">
+          <button data-go-scene="0" class="active" aria-label="Il garage" aria-current="true"></button>
+          <button data-go-scene="1" aria-label="La strada"></button>
+          <button data-go-scene="2" aria-label="Il dettaglio"></button>
+          <span id="scene-name">Il garage</span>
         </div>
-        <a class="scroll-cue" href="#auto">SCORRI <span>↓</span></a>
+        <a class="scroll-cue" href="#auto">Scorri per partire <i></i></a>
+      </div>
       </div>
     </section>
-    <section class="trust-strip" data-edit="trust" data-kind="section" data-label="Fascia metodo" aria-label="Il metodo AutoAdrianMotors"><span><i>01 /</i><b data-edit="trust-1" data-kind="text" data-label="Fascia 1">Usato selezionato</b></span><span><i>02 /</i><b data-edit="trust-2" data-kind="text" data-label="Fascia 2">Ricontrollato</b></span><span><i>03 /</i><b data-edit="trust-3" data-kind="text" data-label="Fascia 3">Sistemato con cura</b></span></section>
+    <section class="trust-strip" data-edit="trust" data-kind="section" data-label="Fascia metodo" aria-label="Il metodo AutoAdrianMotors"><div class="road-photo" aria-hidden="true"></div><canvas class="trails" aria-hidden="true"></canvas><div class="ribbons"><div class="ribbon ribbon-a"><div class="ribbon-track"><span class="ribbon-set"><span><b data-edit="trust-1" data-kind="text" data-label="Fascia 1">Usato selezionato</b></span><span><b data-edit="trust-2" data-kind="text" data-label="Fascia 2">Ricontrollato</b></span><span><b data-edit="trust-3" data-kind="text" data-label="Fascia 3">Sistemato con cura</b></span></span></div></div><div class="ribbon ribbon-b" aria-hidden="true"><div class="ribbon-track"></div></div></div></section>
     <section id="auto" class="inventory section-space" data-edit="inventory" data-kind="section" data-label="Sezione auto">
-      <div class="section-heading reveal"><div><div class="kicker"><span class="signal"></span><span data-edit="inventory-kicker" data-kind="text" data-label="Etichetta auto">LA VETRINA</span></div><h2><span data-edit="inventory-title" data-kind="text" data-label="Titolo auto">Trova la tua</span><br><em data-edit="inventory-accent" data-kind="text" data-label="Titolo auto in evidenza">prossima auto.</em></h2></div><p data-edit="inventory-description" data-kind="text" data-label="Descrizione auto">Esplora le auto disponibili. Apri una scheda per vedere le foto e chiedere informazioni.</p></div>
+      <div class="section-heading reveal"><div><div class="kicker"><span class="signal"></span><span data-edit="inventory-kicker" data-kind="text" data-label="Etichetta auto">La vetrina</span></div><h2><span data-edit="inventory-title" data-kind="text" data-label="Titolo auto">Trova la tua</span><br><em data-edit="inventory-accent" data-kind="text" data-label="Titolo auto in evidenza">prossima auto.</em></h2></div><p data-edit="inventory-description" data-kind="text" data-label="Descrizione auto">Esplora le auto disponibili. Apri una scheda per vedere le foto e chiedere informazioni.</p></div>
       <div class="inventory-tools">
         <div class="filter-pills" id="filters"><button class="filter active" data-filter="Tutte">Tutte <span id="all-count">00</span></button><button class="filter" data-filter="SUV">SUV</button><button class="filter" data-filter="Berlina">Berlina</button><button class="filter" data-filter="Sportiva">Sportiva</button></div>
         <label class="sort-wrap">Ordina <select id="sort"><option value="featured">In evidenza</option><option value="price-asc">Prezzo crescente</option><option value="price-desc">Prezzo decrescente</option><option value="year-desc">Anno più recente</option></select></label>
@@ -68,14 +70,23 @@
       <div class="inventory-foot"><button class="outline-button" id="show-all">Mostra tutte le auto <span>↗</span></button></div>
     </section>
     <section id="metodo" class="method" data-edit="method" data-kind="section" data-label="Sezione metodo">
-      <div class="method-image reveal"><img data-edit="method-image" data-kind="image" data-label="Foto metodo" src="/media/editorial/strada-03.jpg" alt="Dettaglio della carrozzeria di un'auto sportiva" loading="lazy"><span>01 / IL METODO AUTOADRIANMOTORS</span></div>
-      <div class="method-copy reveal"><div class="kicker"><span class="signal"></span><span data-edit="method-kicker" data-kind="text" data-label="Etichetta metodo">OLTRE IL VOLANTE</span></div><h2><span data-edit="method-title" data-kind="text" data-label="Titolo metodo">La cura fa</span><br><em data-edit="method-accent" data-kind="text" data-label="Titolo metodo in evidenza">la differenza.</em></h2><p data-edit="method-description" data-kind="text" data-label="Descrizione metodo">Ogni auto viene ricontrollata e, quando serve, sistemata prima di entrare in vetrina. Ti raccontiamo il lavoro svolto per aiutarti a scegliere con chiarezza.</p>
+      <div class="method-pin">
+      <div class="method-image">
+        <div class="rig">
+          <img data-edit="method-image" data-kind="image" data-label="Foto metodo" src="/media/editorial/strada-03.jpg" alt="Auto sportiva durante il controllo" loading="lazy">
+          <div class="laser" aria-hidden="true"></div>
+          <i class="spot spot-1" aria-hidden="true"></i><i class="spot spot-2" aria-hidden="true"></i><i class="spot spot-3" aria-hidden="true"></i>
+        </div>
+      </div>
+      <div class="method-copy"><div class="kicker"><span class="signal"></span><span data-edit="method-kicker" data-kind="text" data-label="Etichetta metodo">Oltre il volante</span></div><h2><span data-edit="method-title" data-kind="text" data-label="Titolo metodo">La cura fa</span><br><em data-edit="method-accent" data-kind="text" data-label="Titolo metodo in evidenza">la differenza.</em></h2><p data-edit="method-description" data-kind="text" data-label="Descrizione metodo">Ogni auto viene ricontrollata e, quando serve, sistemata prima di entrare in vetrina. Ti raccontiamo il lavoro svolto per aiutarti a scegliere con chiarezza.</p>
         <div class="method-steps"><div><b>01</b><span data-edit="method-step-1" data-kind="text" data-label="Metodo 1">Selezione dell'usato</span></div><div><b>02</b><span data-edit="method-step-2" data-kind="text" data-label="Metodo 2">Controllo e interventi</span></div><div><b>03</b><span data-edit="method-step-3" data-kind="text" data-label="Metodo 3">Condizioni spiegate</span></div></div>
         <a class="text-action" href="#contatti">Parla con AutoAdrianMotors <span>↗</span></a>
       </div>
+      </div>
     </section>
     <section id="contatti" class="contact section-space" data-edit="contact" data-kind="section" data-label="Sezione contatti">
-      <div class="contact-copy reveal"><div class="kicker"><span class="signal"></span><span data-edit="contact-kicker" data-kind="text" data-label="Etichetta contatti">CONTATTO DIRETTO</span></div><h2><span data-edit="contact-title" data-kind="text" data-label="Titolo contatti">Parliamone</span><br><em data-edit="contact-accent" data-kind="text" data-label="Titolo contatti in evidenza">insieme.</em></h2><p data-edit="contact-description" data-kind="text" data-label="Descrizione contatti">Raccontaci quale auto cerchi. Prepara un messaggio per contattare direttamente AutoAdrianMotors.</p>
+      <div class="taillight" aria-hidden="true"><i></i></div>
+      <div class="contact-copy reveal"><div class="kicker"><span class="signal"></span><span data-edit="contact-kicker" data-kind="text" data-label="Etichetta contatti">Contatto diretto</span></div><h2><span data-edit="contact-title" data-kind="text" data-label="Titolo contatti">Parliamone</span><br><em data-edit="contact-accent" data-kind="text" data-label="Titolo contatti in evidenza">insieme.</em></h2><p data-edit="contact-description" data-kind="text" data-label="Descrizione contatti">Raccontaci quale auto cerchi. Prepara un messaggio per contattare direttamente AutoAdrianMotors.</p>
         <div class="contact-channels">
           <a data-contact-phone hidden>Chiama <b data-setting="phone"></b> ↗</a>
           <a data-contact-email hidden>Scrivi <b data-setting="email"></b> ↗</a>
@@ -84,7 +95,7 @@
         </div>
       </div>
       <form class="contact-form reveal" id="contact-form">
-        <div class="form-heading"><span class="signal"></span> MESSAGGIO PER AUTOADRIANMOTORS</div>
+        <div class="form-heading"><span class="signal"></span> Messaggio per AutoAdrianMotors</div>
         <label>Il tuo nome <input id="contact-name" autocomplete="name" maxlength="80" placeholder="Nome"></label>
         <label>Auto di interesse <select id="contact-car"><option value="">Sto ancora cercando</option></select></label>
         <label>La tua domanda <textarea id="contact-message" rows="3" maxlength="700" placeholder="Come possiamo aiutarti?"></textarea></label>
@@ -93,7 +104,11 @@
       </form>
     </section>
   </main>
-  <footer data-edit="footer" data-kind="section" data-label="Piè di pagina"><a class="brand" href="#home"><span class="brand-mark">A<span>·</span></span><span class="brand-name">AUTO<span>ADRIAN MOTORS</span></span></a><span data-edit="footer-text" data-kind="text" data-label="Testo piè di pagina">© AutoAdrianMotors · Auto usate ricontrollate</span><div class="footer-links"><a href="/admin.html">Area gestori ↗</a><a href="#home">Torna su ↑</a></div></footer>
+  <footer data-edit="footer" data-kind="section" data-label="Piè di pagina"><a class="brand" href="#home"><span class="brand-mark">A<span>·</span></span><span class="brand-name">AUTO<span>ADRIAN MOTORS</span></span></a><span data-edit="footer-text" data-kind="text" data-label="Testo piè di pagina">© AutoAdrianMotors · Auto usate ricontrollate</span><div class="footer-giant" aria-hidden="true">AutoAdrian</div><div class="footer-links"><a href="/admin.html">Area gestori ↗</a><a href="#home">Torna su ↑</a></div></footer>
+  <div class="hud">
+    <svg class="tach" viewBox="0 0 100 100" aria-hidden="true"><circle class="rev-track" cx="50" cy="50" r="42" pathLength="100"/><circle class="rev-arc" cx="50" cy="50" r="42" pathLength="100"/><line class="needle" x1="50" y1="50" x2="50" y2="16"/><circle class="hub" cx="50" cy="50" r="4"/></svg>
+    <button class="pause-scene" aria-label="Metti in pausa le animazioni">Ⅱ</button>
+  </div>
   <dialog class="car-dialog" id="car-dialog"><div class="dialog-inner"><button class="dialog-close" aria-label="Chiudi scheda">×</button><div id="dialog-content"></div></div></dialog>
   <script src="/visual.js" defer></script>
   <script src="/app.js" defer></script>

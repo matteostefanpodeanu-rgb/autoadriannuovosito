@@ -31,25 +31,13 @@ function renderCars() {
     return '<article class="car-card" data-id="' + safe(car.id) + '"><div class="car-photo' + (photos.length ? '' : ' photo-unavailable') + '">' + image +
       dots +
       '<button class="card-arrow" data-details aria-label="Apri scheda ' + safe(car.brand + ' ' + car.model) + '">↗</button></div>' +
-      '<div class="car-info"><div class="car-brand">' + safe(car.brand.toUpperCase()) + ' · ' + safe(car.category || 'Usato') + '</div><h3 class="car-title">' + safe(car.model) +
+      '<div class="car-info"><div class="car-brand">' + safe(car.brand) + ' · ' + safe(car.category || 'Usato') + '</div><h3 class="car-title">' + safe(car.model) +
       '</h3><div class="car-meta"><span>' + safe(car.year) + '</span><span>' + Number(car.km).toLocaleString('it-IT') +
       ' km</span><span>' + safe(car.fuel) + '</span></div><div class="car-price-row"><div class="car-price">' + euro(car.price) +
       '</div></div><button class="details-link" data-details>Esplora la scheda <span>↗</span></button></div></article>';
   }).join('') : '<div class="empty">Nessuna auto disponibile per questa selezione. Torna a trovarci presto.</div>';
   $('.inventory-foot').hidden = currentFilter === 'Tutte';
-  if ('IntersectionObserver' in window && !reduceMotion.matches && new URLSearchParams(location.search).get('editor') !== '1') {
-    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.remove('card-wait');
-      entry.target.classList.add('card-in');
-      observer.unobserve(entry.target);
-    }), {threshold:.12});
-    $$('.car-card').forEach((card, index) => {
-      card.style.setProperty('--card-delay', Math.min(index % 3, 2) * 90 + 'ms');
-      card.classList.add('card-wait');
-      observer.observe(card);
-    });
-  }
+  window.dispatchEvent(new CustomEvent('autoadrian:cars'));
 }
 
 document.addEventListener('error', event => {
@@ -84,7 +72,7 @@ function showDetails(car) {
     : '<div class="detail-gallery-empty">Foto non disponibile</div>';
   const controls = detailPhotos.length > 1 ? '<div class="detail-gallery-controls"><button data-detail-prev aria-label="Foto precedente">←</button><span class="detail-count">01 / ' + String(detailPhotos.length).padStart(2,'0') + '</span><button data-detail-next aria-label="Foto successiva">→</button></div>' +
     '<div class="detail-thumbs">' + detailPhotos.map((url,i) => '<button class="' + (i === 0 ? 'active' : '') + '" data-detail-photo="' + i + '" aria-label="Foto ' + (i+1) + '"><img src="' + safe(url) + '" alt="" loading="lazy"></button>').join('') + '</div>' : '';
-  $('#dialog-content').innerHTML = '<div class="dialog-top">AUTOADRIANMOTORS / SCHEDA AUTO</div><div class="dialog-layout"><div class="detail-gallery">' + gallery + controls + '</div>' +
+  $('#dialog-content').innerHTML = '<div class="dialog-top">Scheda auto</div><div class="dialog-layout"><div class="detail-gallery">' + gallery + controls + '</div>' +
     '<div class="dialog-body"><div class="car-brand">' + safe(car.brand) + '</div><h2>' + safe(car.model) + '</h2><div class="car-meta detail-specs"><span>' + safe(car.year) + '</span><span>' + Number(car.km).toLocaleString('it-IT') +
     ' km</span><span>' + safe(car.fuel) + '</span>' + (car.gear && car.gear !== 'Non specificato' ? '<span>' + safe(car.gear) + '</span>' : '') + '</div><div class="car-price">' +
     euro(car.price) + '</div><p>' + safe(car.description || '') + '</p><button class="primary-action" data-select-car>Chiedi informazioni <span>↗</span></button></div></div>';
@@ -192,12 +180,13 @@ $('#contact-form').addEventListener('submit', event => {
 const cinema = $('.cinema');
 const frames = $$('.cinema-frame');
 const sceneButtons = $$('[data-go-scene]');
-const sceneNames = ['LUCE ROSSA','LUCE AMBRA','LUCE VIOLA'];
+const sceneNames = ['Il garage','La strada','Il dettaglio'];
+const editorMode = new URLSearchParams(location.search).get('editor') === '1';
 let scene = 0;
-let paused = reduceMotion.matches || new URLSearchParams(location.search).get('editor') === '1';
+let paused = reduceMotion.matches || editorMode;
 window.autoMotionPaused = () => paused;
 let timer;
-let sceneSeconds = 9;
+let sceneSeconds = 7;
 function selectScene(index) {
   scene = (index + frames.length) % frames.length;
   frames.forEach((frame,i) => frame.classList.toggle('active', i === scene));
@@ -206,12 +195,12 @@ function selectScene(index) {
     if (i === scene) button.setAttribute('aria-current','true');
     else button.removeAttribute('aria-current');
   });
-  $('.scene-index').textContent = String(scene + 1).padStart(2,'0');
   $('#scene-name').textContent = sceneNames[scene];
 }
 function scheduleScenes() {
-  clearInterval(timer);
-  // The cinematic backdrop now follows the page scroll.
+  clearTimeout(timer);
+  if (paused || document.hidden) return;
+  timer = setTimeout(() => { selectScene(scene + 1); scheduleScenes(); }, sceneSeconds * 1000);
 }
 function updatePause() {
   cinema.classList.toggle('paused', paused);
@@ -220,8 +209,9 @@ function updatePause() {
   button.textContent = paused ? '▶' : 'Ⅱ';
   button.setAttribute('aria-label', paused ? 'Riprendi le animazioni' : 'Metti in pausa le animazioni');
   scheduleScenes();
+  window.dispatchEvent(new CustomEvent('autoadrian:motion'));
 }
-window.addEventListener('autoadrian:scene', event => selectScene(event.detail));
+window.addEventListener('autoadrian:scene', event => { selectScene(event.detail); scheduleScenes(); });
 window.addEventListener('autoadrian:timing', event => { sceneSeconds = event.detail; scheduleScenes(); });
 sceneButtons.forEach(button => button.addEventListener('click', () => {
   selectScene(Number(button.dataset.goScene));
@@ -240,45 +230,12 @@ menu.addEventListener('click', () => {
 $('.main-nav').addEventListener('click', event => {
   if (event.target.closest('a')) { $('.main-nav').classList.remove('open'); menu.setAttribute('aria-expanded','false'); }
 });
-const progress = document.createElement('div');
-progress.className = 'scroll-progress';
-progress.setAttribute('aria-hidden','true');
-document.body.append(progress);
-let ticking = false;
-window.addEventListener('scroll', () => {
-  if (ticking) return;
-  ticking = true;
-  requestAnimationFrame(() => {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    progress.style.width = (max > 0 ? scrollY / max * 100 : 0) + '%';
-    if (!reduceMotion.matches) {
-      const method = $('.method-image').getBoundingClientRect();
-      const shift = Math.max(-1, Math.min(1, (innerHeight / 2 - method.top - method.height / 2) / innerHeight));
-      $('.method-image').style.setProperty('--method-drift', (shift * 28) + 'px');
-      $('.cinema-frames').style.setProperty('--pan-y', (Math.min(scrollY, cinema.clientHeight) * .025) + 'px');
-    }
-    ticking = false;
-  });
-}, {passive:true});
-cinema.addEventListener('pointermove', event => {
-  if (reduceMotion.matches || event.pointerType !== 'mouse') return;
-  const rect = cinema.getBoundingClientRect();
-  const framesLayer = $('.cinema-frames');
-  framesLayer.style.setProperty('--pan-x', ((event.clientX - rect.left - rect.width / 2) / rect.width * -9) + 'px');
-});
-cinema.addEventListener('pointerleave', () => $('.cinema-frames').style.setProperty('--pan-x','0px'));
-if ('IntersectionObserver' in window && !reduceMotion.matches) {
-  const observer = new IntersectionObserver(entries => entries.forEach(entry => {
-    if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); }
-  }), {threshold:.1});
-  document.documentElement.classList.add('reveal-ready');
-  $$('.reveal').forEach(node => observer.observe(node));
-}
 async function init() {
   const [settings, inventory] = await Promise.allSettled([getJSON('/api/settings'), getJSON('/api/cars')]);
   if (settings.status === 'fulfilled') applySettings(settings.value);
   if (inventory.status === 'fulfilled' && Array.isArray(inventory.value)) cars = inventory.value;
   renderCars();
   fillContactCars();
+  window.dispatchEvent(new CustomEvent('autoadrian:ready'));
 }
 init();

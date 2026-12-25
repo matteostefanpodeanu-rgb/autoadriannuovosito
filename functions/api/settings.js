@@ -23,6 +23,15 @@ const defaults = {
   og_title: 'AutoAdrianMotors — Usate, ricontrollate, pronte a ripartire.',
   og_description: 'Auto usate ricontrollate e sistemate con cura da AutoAdrianMotors.',
   og_image: '',
+  company_name: '',
+  vat: '',
+  legal_address: '',
+  rea: '',
+  pec: '',
+  ga_id: '',
+  ads_id: '',
+  meta_pixel: '',
+  font: '', animations: '', section_order: '',
   primary_color: '#c9342e'
 };
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -54,8 +63,10 @@ export async function onRequestPut({ request, env }) {
   let input;
   try { input = await request.json(); } catch { return json({ error: 'Richiesta non valida.' }, 400); }
   const data = {};
+  const stored = await env.DB.prepare("SELECT data FROM site_settings WHERE id = 'main'").first();
+  let previous = {}; try { previous = JSON.parse(stored?.data || '{}'); } catch {}
   for (const [key, fallback] of Object.entries(defaults)) {
-    const value = typeof input?.[key] === 'string' ? input[key].trim() : fallback;
+    const value = typeof input?.[key] === 'string' ? input[key].trim() : previous[key] ?? fallback;
     if (['hero_image', 'og_image'].includes(key) && value && !/^https:\/\//i.test(value)) return json({ error: 'Le immagini devono usare un URL HTTPS.' }, 400);
     if (['instagram','facebook','tiktok','youtube'].includes(key) && value) {
       try {

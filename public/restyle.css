@@ -1,0 +1,27 @@
+:root{--black:#000;--red:#e10600;--amber:#fff}
+.car-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.car-card{background:#0d0d0f;border-bottom:3px solid var(--red)}
+.car-info{padding:18px}
+.car-card:first-child .car-photo{aspect-ratio:auto;height:min(78svh,760px)}
+.car-photo img{transition:transform .9s cubic-bezier(.22,1,.36,1)}
+.spec{display:grid;grid-template-columns:1fr 1fr;margin:18px 0;border-top:2px solid var(--red)}
+.spec div{padding:10px 0;border-bottom:1px solid #fff2}
+.spec dt{color:#aaa;font-size:14px}.spec dd{margin:0;font-weight:700}
+.consent{position:fixed;z-index:999;inset:auto 16px 16px;max-width:560px;padding:20px;background:#0d0d0f;color:#fff;border:2px solid var(--red,#e10600)}
+.consent button{min-width:130px;margin:8px 8px 0 0;padding:11px;border:1px solid #fff;background:#fff;color:#000;font-weight:700;cursor:pointer}
+.consent label{display:block;margin-top:8px}
+.legal-line{display:block;width:100%;font-size:13px;color:#aaa}.legal-line a,.legal-line button{color:#fff;background:none;border:0;padding:0;margin-right:14px;font:inherit;text-decoration:underline;cursor:pointer}
+.legal-page{max-width:70ch;margin:auto;padding:32px 20px}.legal-page a{color:#fff}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+.car-card{animation:rise linear both;animation-timeline:view();animation-range:entry 0% cover 34%}
+.car-card:first-child{animation-name:hero-car;animation-range:entry 0% cover 48%}
+.car-card.card-wait{opacity:1}
+@keyframes rise{from{opacity:0;translate:0 90px;rotate:x 24deg;scale:.9}to{opacity:1;translate:0;rotate:x 0deg;scale:1}}
+@keyframes hero-car{from{opacity:.2;translate:0 60px;rotate:y -22deg;scale:.82}to{opacity:1;translate:0;rotate:y 0deg;scale:1}}
+}}
+.car-shot{width:100%;margin:8px 0}
+.manage input,.manage select,.manage textarea{display:block;width:100%;margin:6px 0 14px;padding:10px}
+.manage button{padding:10px 16px;margin:6px 0;background:var(--red,#e10600);color:#fff;border:0}
+.font-sistema{--display:system-ui,sans-serif;--sans:system-ui,sans-serif}.font-serif{--display:Georgia,serif;--sans:Georgia,serif}
+.no-anim .car-card{animation:none!important}
+.hp{position:absolute;left:-9999px}

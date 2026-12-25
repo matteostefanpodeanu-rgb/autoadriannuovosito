@@ -5,11 +5,20 @@ import * as assist from './functions/api/assist.js';
 import * as media from './functions/api/media.js';
 import * as settings from './functions/api/settings.js';
 
+import { lead, seo } from './functions/api/extra.js';
+import { page } from './functions/pages.js';
+
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/sitemap.xml' || url.pathname === '/robots.txt' || url.pathname.startsWith('/auto/')) return page(url, env);
+    if (url.pathname === '/api/lead' || url.pathname === '/api/seo') {
+      if (url.pathname === '/api/seo' && request.method !== 'POST') return json({ error: 'Metodo non supportato.' }, 405);
+      try { return await (url.pathname === '/api/lead' ? lead : seo)({ request, env }); }
+      catch (error) { console.error(error); return json({ error: 'Errore temporaneo del servizio.' }, 500); }
+    }
     let handlers;
     let params = {};
 

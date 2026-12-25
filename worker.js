@@ -13,7 +13,7 @@ const json = (body, status = 200) => Response.json(body, { status, headers: { 'C
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === '/sitemap.xml' || url.pathname === '/robots.txt' || url.pathname.startsWith('/auto/')) return page(url, env);
+    if (url.pathname === '/sitemap.xml' || url.pathname === '/robots.txt') return page(url, env);
     if (url.pathname === '/api/lead' || url.pathname === '/api/seo') {
       if (url.pathname === '/api/seo' && request.method !== 'POST') return json({ error: 'Metodo non supportato.' }, 405);
       try { return await (url.pathname === '/api/lead' ? lead : seo)({ request, env }); }

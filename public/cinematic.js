@@ -14,8 +14,17 @@
   if (editor || reduce.matches || seen) { ignition.remove(); root.classList.add('lit'); }
   else {
     const finish = () => { root.classList.add('lit'); ignition.classList.add('off'); setTimeout(() => ignition.remove(), 900); };
-    const t = setTimeout(finish, 1900);
-    ignition.addEventListener('click', () => { clearTimeout(t); finish(); });
+    const panel = document.createElement('div'); panel.className = 'engine';
+    panel.innerHTML = '<button type="button">ACCENDI IL MOTORE</button><button type="button">Entra senza audio</button>';
+    ignition.removeAttribute('aria-hidden'); ignition.append(panel);
+    const [go, skip] = panel.children;
+    const t = setTimeout(finish, 8000);
+    skip.onclick = () => { clearTimeout(t); finish(); };
+    go.onclick = () => {
+      clearTimeout(t); panel.remove(); window.engineSound?.();
+      ignition.getAnimations({subtree:true}).forEach(a => { a.cancel(); a.play(); });
+      setTimeout(finish, 3200);
+    };
   }
   const bar = $('.topbar');
   const solid = () => bar.classList.toggle('solid', scrollY > 40);

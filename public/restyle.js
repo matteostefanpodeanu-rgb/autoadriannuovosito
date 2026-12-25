@@ -11,8 +11,7 @@ if (typeof showDetails === 'function') {
       const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
       dt.textContent = k; dd.textContent = v; row.append(dt, dd); list.append(row);
     });
-    const link = document.createElement('a'); link.href = '/auto/' + encodeURIComponent(car.id); link.textContent = 'Pagina di questa auto';
-    document.querySelector('.dialog-body [data-select-car]')?.before(list, link);
+    document.querySelector('.dialog-body [data-select-car]')?.before(list);
     document.querySelector('.detail-specs')?.remove();
     const photo = document.querySelector('.dialog-photo');
     if (!from || !photo || reduce.matches) return;
@@ -62,7 +61,8 @@ fetch('/api/settings').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(s 
   const form = document.getElementById('contact-form');
   if (form) {
     const extra = document.createElement('div');
-    extra.innerHTML = '<label>Richiesta <select name="type"><option value="info">Informazioni su un’auto</option><option value="vendo">Voglio vendere la mia auto</option></select></label><label>Telefono o email <input name="contact" maxlength="120" autocomplete="tel"></label><input class="hp" name="website" tabindex="-1" aria-hidden="true"><label><input type="checkbox" name="privacy"> Ho letto l’<a href="/privacy.html">informativa privacy</a></label><button type="button" class="primary-action">Invia richiesta</button><p role="status"></p>';
+    extra.className = 'extra';
+    extra.innerHTML = '<label class="f-type">Richiesta <select name="type"><option value="info">Informazioni su un’auto</option><option value="vendo">Voglio vendere la mia auto</option></select></label><label class="f-contact">Telefono o email <input name="contact" maxlength="120" autocomplete="tel"></label><input class="hp" name="website" tabindex="-1" aria-hidden="true"><label class="f-privacy"><input type="checkbox" name="privacy"> Ho letto l’<a href="/privacy.html">informativa privacy</a></label><button type="button" class="primary-action">Invia richiesta</button><p role="status"></p>';
     form.append(extra);
     const q = n => extra.querySelector('[name=' + n + ']'), out = extra.querySelector('[role=status]');
     extra.querySelector('button').onclick = async () => {

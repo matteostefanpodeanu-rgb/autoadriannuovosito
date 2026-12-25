@@ -43,3 +43,10 @@
 @supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
 .car-grid .car-card{animation:rise linear both;animation-timeline:view();animation-range:entry 0% cover 28%}
 @keyframes rise{from{opacity:0;translate:0 70px;scale:.95}to{opacity:1;translate:0;scale:1}}}}
+.motion-ready .car-grid .car-card.card-wait .car-photo,.car-grid .car-card.card-in .car-photo{clip-path:none;animation:none;transition:none}
+.motion-ready .car-grid .car-card.card-wait .car-info,.car-grid .car-card.card-in .car-info{opacity:1;transform:none;animation:none}
+@media(min-width:901px){.contact{grid-template-columns:minmax(0,1fr) minmax(480px,1fr);gap:48px}.contact h2{font-size:clamp(46px,5.6vw,104px)}}
+@media(max-width:900px){.contact{grid-template-columns:minmax(0,1fr)}}
+.contact .contact-form .f-privacy{display:block}.contact .contact-form .f-privacy input{display:inline-block;width:20px;vertical-align:middle;margin-right:8px}
+.contact-form .sell{order:3;grid-column:1/-1!important;display:grid;grid-template-columns:1fr 1fr;gap:14px}.contact-form .sell[hidden]{display:none}
+.contact-form .f-type{order:3}.sell-band{margin-top:22px}

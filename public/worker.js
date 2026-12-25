@@ -6,6 +6,8 @@ import * as media from './functions/api/media.js';
 import * as settings from './functions/api/settings.js';
 
 import { lead, seo } from './functions/api/extra.js';
+import { costs } from './functions/api/costs.js';
+import { reply } from './functions/api/send.js';
 import { page } from './functions/pages.js';
 
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -18,6 +20,15 @@ export default {
       if (url.pathname === '/api/seo' && request.method !== 'POST') return json({ error: 'Metodo non supportato.' }, 405);
       try { return await (url.pathname === '/api/lead' ? lead : seo)({ request, env }); }
       catch (error) { console.error(error); return json({ error: 'Errore temporaneo del servizio.' }, 500); }
+    }
+    if (url.pathname === '/api/costs') {
+      if (!['GET', 'PUT'].includes(request.method)) return json({ error: 'Metodo non supportato.' }, 405);
+      try { return await costs({ request, env }); }
+      catch (error) { console.error(error); return json({ error: 'Errore temporaneo del servizio.' }, 500); }
+    }
+    if (url.pathname === '/api/reply' && request.method === 'POST') {
+      try { return await reply({ request, env }); }
+      catch (error) { console.error(error); return json({ error: 'Invio non riuscito.' }, 500); }
     }
     let handlers;
     let params = {};

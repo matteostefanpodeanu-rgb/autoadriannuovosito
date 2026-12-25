@@ -175,11 +175,13 @@ $('#contact-form').addEventListener('submit', event => {
   const name = $('#contact-name').value.trim();
   const car = cars.find(item => item.id === $('#contact-car').value);
   const question = $('#contact-message').value.trim();
-  const lines = ['Ciao AutoAdrianMotors!'];
-  if (name) lines.push('Mi chiamo ' + name + '.');
-  if (car) lines.push('Vorrei informazioni per ' + car.brand + ' ' + car.model + ' (' + car.year + ').');
-  lines.push(question || 'Vorrei ricevere maggiori informazioni.');
-  window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(lines.join('\n\n')), '_blank', 'noopener,noreferrer');
+  const sell = document.querySelector('[name=type]')?.value === 'vendo';
+  const lines = [sell ? '🚗 *VORREI VENDERE LA MIA AUTO*' : '🔴 *RICHIESTA INFORMAZIONI*', ''];
+  if (name) lines.push('👤 *Nome:* ' + name);
+  if (sell) document.querySelectorAll('.sell input').forEach(i => { if (i.value.trim()) lines.push('▪️ *' + i.dataset.s + ':* ' + i.value.trim()); });
+  else if (car) lines.push('🚘 *Auto:* ' + car.brand + ' ' + car.model + ' (' + car.year + ')', '💶 *Prezzo:* ' + euro(car.price));
+  lines.push('', '💬 ' + (question || (sell ? 'Vorrei una valutazione.' : 'Vorrei maggiori informazioni.')));
+  window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener,noreferrer');
 });
 
 const cinema = $('.cinema');

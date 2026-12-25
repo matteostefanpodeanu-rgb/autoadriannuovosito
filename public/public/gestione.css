@@ -7,3 +7,5 @@ article h3{margin:0}article small{color:#999}.row{display:flex;flex-wrap:wrap;ga
 label{display:block;margin-bottom:18px;font-weight:600}input,select,textarea{display:block;width:100%;margin-top:8px;padding:13px;background:#1c1c21;color:#fff;border:1px solid #33333a;border-radius:10px;font:inherit}
 button,.row a{padding:11px 20px;border:0;border-radius:10px;background:#e10600;color:#fff;font:700 14px system-ui,sans-serif;text-decoration:none;cursor:pointer}button.ghost{background:#26262c}
 @media(max-width:760px){body{grid-template-columns:1fr}nav{flex-direction:row;overflow-x:auto;padding:12px}nav strong{display:none}nav a{white-space:nowrap}main{padding:18px}}
+.edit{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.edit>*{margin:0}.edit textarea{grid-column:1/-1}.edit button{justify-self:start}
+article[data-status=nuova]{border-left:4px solid #e10600}article[data-status=chiusa],article[data-status=persa]{opacity:.65}

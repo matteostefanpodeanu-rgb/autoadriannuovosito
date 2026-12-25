@@ -16,7 +16,7 @@ const defaults = {
   about_text: 'Ogni auto viene ricontrollata e, quando serve, sistemata prima di entrare in vetrina. Ti raccontiamo con trasparenza il lavoro fatto, così sai cosa stai scegliendo.',
   about_point_1: 'Ricontrollata prima della vendita', about_point_2: 'Sistemata quando serve', about_point_3: 'Storia e condizioni spiegate',
   contact_kicker: 'PARLIAMONE, SENZA IMPEGNO', contact_title: 'La prossima auto', contact_text: 'Raccontaci cosa stai cercando. Ti aiutiamo a capire se abbiamo l’auto giusta per te.', contact_button: 'Continua su WhatsApp',
-  phone: '', email: '', address: '', opening_hours: '', instagram: '',
+  phone: '', email: '', address: '', opening_hours: '', instagram: '', facebook: '', tiktok: '', youtube: '',
   footer_text: 'Auto usate, ricontrollate, pronte a ripartire.',
   seo_title: 'AutoAdrianMotors — Usate, ricontrollate, pronte a ripartire.',
   seo_description: 'Auto usate ricontrollate e sistemate con cura da AutoAdrianMotors.',
@@ -30,7 +30,7 @@ const renameBrand = text => typeof text === 'string' ? text.replace(/AutoAdrian(
 function updateBrand(data) {
   const result = {...data};
   for (const key of Object.keys(defaults)) {
-    if (!['phone','email','address','opening_hours','instagram','hero_image','og_image','primary_color'].includes(key)) result[key] = renameBrand(result[key]);
+    if (!['phone','email','address','opening_hours','instagram','facebook','tiktok','youtube','hero_image','og_image','primary_color'].includes(key)) result[key] = renameBrand(result[key]);
   }
   if (result.visual_layout && typeof result.visual_layout === 'object') {
     result.visual_layout = Object.fromEntries(Object.entries(result.visual_layout).map(([key, value]) => [
@@ -57,7 +57,12 @@ export async function onRequestPut({ request, env }) {
   for (const [key, fallback] of Object.entries(defaults)) {
     const value = typeof input?.[key] === 'string' ? input[key].trim() : fallback;
     if (['hero_image', 'og_image'].includes(key) && value && !/^https:\/\//i.test(value)) return json({ error: 'Le immagini devono usare un URL HTTPS.' }, 400);
-    if (key === 'instagram' && value && !/^https:\/\//i.test(value)) return json({ error: 'Il link social deve usare HTTPS.' }, 400);
+    if (['instagram','facebook','tiktok','youtube'].includes(key) && value) {
+      try {
+        const url = new URL(value);
+        if (url.protocol !== 'https:' || url.username || url.password) throw new Error();
+      } catch { return json({ error: 'I link social devono essere URL HTTPS validi.' }, 400); }
+    }
     if (key === 'email' && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return json({ error: 'Indirizzo email non valido.' }, 400);
     if (key === 'primary_color' && !/^#[0-9a-f]{6}$/i.test(value)) return json({ error: 'Il colore va indicato nel formato esadecimale #RRGGBB.' }, 400);
     data[key] = value.slice(0, key.includes('description') || key.includes('text') ? 1000 : 300);

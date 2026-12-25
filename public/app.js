@@ -96,9 +96,14 @@ function applySettings(data) {
   const email = $('[data-contact-email]');
   email.hidden = !data.email;
   if (data.email) email.href = 'mailto:' + data.email;
-  const instagram = $('[data-contact-instagram]');
-  instagram.hidden = !data.instagram;
-  if (data.instagram && /^https:\/\//i.test(data.instagram)) { instagram.href = data.instagram; instagram.target = '_blank'; instagram.rel = 'noreferrer'; }
+  $$('[data-social]').forEach(link => {
+    try {
+      const url = new URL(data[link.dataset.social]);
+      if (url.protocol !== 'https:' || url.username || url.password) throw new Error();
+      link.href = url.href; link.hidden = false;
+    } catch { link.removeAttribute('href'); link.hidden = true; }
+  });
+  $('.social-profiles').hidden = !$$('[data-social]').some(link => !link.hidden);
   $('[data-contact-address]').hidden = !data.address;
   $('[data-contact-hours]').hidden = !data.opening_hours;
   $('.contact-location').hidden = !data.address && !data.opening_hours;

@@ -11,7 +11,7 @@ export async function onRequestPost({ request, env }) {
   let body;
   try { body = await request.json(); } catch { return json({ error: 'Richiesta non valida.' }, 400); }
   const password = typeof body.password === 'string' ? body.password : '';
-  if (password.length > 512 || !await sameSecret(password, env.ADMIN_PASSWORD)) return json({ error: 'Password non corretta.' }, 401);
+  if (password.length > 512 || !(await Promise.all([env.ADMIN_PASSWORD, env.ADMIN_PASSWORD_2, env.ADMIN_PASSWORD_3].filter(Boolean).map(p => sameSecret(password, p)))).some(Boolean)) return json({ error: 'Password non corretta.' }, 401);
   return json({ authenticated: true }, 200, { 'Set-Cookie': cookieHeader(request, await makeSession(env.ADMIN_SESSION_SECRET), sessionTtl) });
 }
 

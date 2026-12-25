@@ -62,12 +62,20 @@ fetch('/api/settings').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(s 
   if (form) {
     const extra = document.createElement('div');
     extra.className = 'extra';
-    extra.innerHTML = '<label class="f-type">Richiesta <select name="type"><option value="info">Informazioni su un’auto</option><option value="vendo">Voglio vendere la mia auto</option></select></label><label class="f-contact">Telefono o email <input name="contact" maxlength="120" autocomplete="tel"></label><input class="hp" name="website" tabindex="-1" aria-hidden="true"><label class="f-privacy"><input type="checkbox" name="privacy"> Ho letto l’<a href="/privacy.html">informativa privacy</a></label><button type="button" class="primary-action">Invia richiesta</button><p role="status"></p>';
+    extra.innerHTML = '<label class="f-type">Richiesta <select name="type"><option value="info">Informazioni su un’auto</option><option value="vendo">Voglio vendere la mia auto</option></select></label><label class="f-contact">Telefono o email <input name="contact" maxlength="120" autocomplete="tel"></label><input class="hp" name="website" tabindex="-1" aria-hidden="true"><label class="f-privacy"><input type="checkbox" name="privacy"> Ho letto l’<a href="/privacy.html">informativa privacy</a></label><label class="f-privacy"><input type="checkbox" name="wa_ok"> Voglio ricevere la conferma su WhatsApp</label><button type="button" class="primary-action">Invia richiesta</button><p role="status"></p>';
     form.append(extra);
     const q = n => extra.querySelector('[name=' + n + ']'), out = extra.querySelector('[role=status]');
+    const sell = document.createElement('div'); sell.className = 'sell'; sell.hidden = true;
+    sell.innerHTML = '<label>Marca e modello <input data-s="Auto" maxlength="80"></label><label>Anno <input data-s="Anno" inputmode="numeric" maxlength="4"></label><label>Chilometri <input data-s="Km" inputmode="numeric" maxlength="7"></label><label>Prezzo richiesto <input data-s="Prezzo" inputmode="numeric" maxlength="9"></label>';
+    extra.querySelector('.f-type').after(sell);
+    const toggle = () => sell.hidden = q('type').value !== 'vendo';
+    q('type').onchange = toggle;
+    const band = document.createElement('button'); band.type = 'button'; band.className = 'primary-action sell-band'; band.textContent = 'Vendici la tua auto';
+    band.onclick = () => { q('type').value = 'vendo'; toggle(); form.scrollIntoView({behavior:'smooth'}); };
+    document.querySelector('.contact-copy > p')?.after(band);
     extra.querySelector('button').onclick = async () => {
       const car = document.getElementById('contact-car');
-      const r = await fetch('/api/lead', {method:'POST', body:JSON.stringify({type:q('type').value, contact:q('contact').value, website:q('website').value, privacy:q('privacy').checked, name:document.getElementById('contact-name').value, car:car.value ? car.selectedOptions[0].textContent : '', message:document.getElementById('contact-message').value})}).catch(() => null);
+      const r = await fetch('/api/lead', {method:'POST', body:JSON.stringify({type:q('type').value, contact:q('contact').value, website:q('website').value, privacy:q('privacy').checked, wa_ok:q('wa_ok').checked, name:document.getElementById('contact-name').value, car:car.value ? car.selectedOptions[0].textContent : '', message:[...(sell.hidden ? [] : [...sell.querySelectorAll('input')].filter(i => i.value).map(i => i.dataset.s + ': ' + i.value)), document.getElementById('contact-message').value].filter(Boolean).join(', ')})}).catch(() => null);
       out.textContent = r?.ok ? 'Richiesta inviata, ti ricontattiamo.' : (await r?.json().catch(() => null))?.error || 'Invio non riuscito, riprova.';
       if (r?.ok) { window.gtag?.('event', 'generate_lead'); window.fbq?.('track', 'Lead'); }
     };

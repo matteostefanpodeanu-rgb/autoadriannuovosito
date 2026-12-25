@@ -18,10 +18,43 @@ leads.forEach(l => {
   if (l.contact.includes('@')) link('Rispondi via email', 'mailto:' + l.contact);
   else { const n = l.contact.replace(/[^\d+]/g, ''); link('Chiama', 'tel:' + n); link('WhatsApp', 'https://wa.me/' + (n.startsWith('+') ? n.slice(1) : '39' + n)); }
   row.append(del);
-  box.append(el('h3', l.name || 'Senza nome'), el('small', [l.type === 'vendo' ? 'Vuole vendere' : 'Informazioni', l.created_at, l.contact].join(' · ')), el('p', [l.car, l.message].filter(Boolean).join(': ')), row);
+  if (!l.contact.includes('@')) {
+    const n = l.contact.replace(/[^\d+]/g, ''), to = n.startsWith('+') ? n.slice(1) : '39' + n, hi = `Ciao ${l.name || ''},`.replace(' ,', ',');
+    [['Presa in carico', `${hi}\nabbiamo ricevuto la tua richiesta e ce ne stiamo occupando.\n\n*AutoAdrianMotors*`],
+     ['Appuntamento', `${hi}\nti proponiamo un appuntamento:\n📅 *Giorno:* \n🕒 *Ora:* \n📍 *Dove:* ${settings.legal_address || ''}\n\nCi confermi?\n*AutoAdrianMotors*`],
+     l.type === 'vendo' ? ['Chiedi foto', `${hi}\nper valutare la tua auto ci servono:\n📸 foto esterne e interne\n🔢 chilometri attuali\n🛠️ tagliandi e difetti noti\n\n*AutoAdrianMotors*`] : ['Auto disponibile', `${hi}\nl’auto che ti interessa è disponibile:\n🚘 *${l.car || ''}*\n\nVuoi venire a vederla?\n*AutoAdrianMotors*`]
+    ].forEach(([t, text]) => link(t, `https://wa.me/${to}?text=${encodeURIComponent(text)}`));
+  }
+  const edit = el('div', ''); edit.className = 'edit';
+  const sel = document.createElement('select'), owner = document.createElement('input'), note = document.createElement('textarea'), save = el('button', 'Salva stato');
+  ['nuova','contattato','appuntamento','chiusa','persa'].forEach(v => sel.add(new Option(v[0].toUpperCase() + v.slice(1), v)));
+  sel.value = l.status || 'nuova'; owner.value = l.owner || ''; owner.placeholder = 'Seguita da'; note.value = l.note || ''; note.placeholder = 'Note interne';
+  edit.append(sel, owner, note, save); box.dataset.status = sel.value;
+  save.onclick = async () => { await send('/api/lead', 'PATCH', { id: l.id, status: sel.value, owner: owner.value, note: note.value }); box.dataset.status = sel.value; say('Salvato.'); };
+  box.append(el('h3', l.name || 'Senza nome'), el('small', [l.type === 'vendo' ? 'Vuole vendere' : 'Informazioni', l.created_at, l.contact].join(' · ')), el('p', [l.car, l.message].filter(Boolean).join(': ')), row, edit);
   del.onclick = async () => { if (del.textContent === 'Elimina') return del.textContent = 'Conferma eliminazione'; await api('/api/lead?id=' + l.id, { method: 'DELETE' }); box.remove(); };
   $('leads').append(box);
 });
+const cars = await api('/api/cars');
+const sheets = Object.fromEntries((await api('/api/costs')).map(r => [r.car_id, JSON.parse(r.data)]));
+cars.forEach(c => sheets[c.id] = { ...sheets[c.id], name: `${c.brand} ${c.model} ${c.year}`, list: c.price });
+const euro = n => Math.round(n).toLocaleString('it-IT') + ' €';
+const total = d => (+d.buy || 0) + (+d.work || 0) + (+d.paper || 0) + (+d.other || 0);
+const totals = () => {
+  const all = Object.values(sheets).filter(d => +d.buy), sold = all.filter(d => +d.sold), stock = all.filter(d => !+d.sold);
+  const sum = (a, f) => euro(a.reduce((t, d) => t + f(d), 0));
+  $('real').textContent = sum(sold, d => d.sold - total(d)); $('expected').textContent = sum(stock, d => d.list - total(d)); $('invested').textContent = sum(stock, total);
+};
+Object.entries(sheets).forEach(([id, d]) => {
+  const box = el('article', ''), grid = el('div', ''), out = el('p', ''), save = el('button', 'Salva'); grid.className = 'edit';
+  const show = () => { const end = d.sale_date ? new Date(d.sale_date) : new Date(); out.textContent = `Costo totale ${euro(total(d))} · Guadagno ${+d.sold ? 'realizzato' : 'previsto'} ${+d.buy ? euro((+d.sold || d.list) - total(d)) : '-'}${d.buy_date ? ' · Giorni ' + Math.max(0, Math.floor((end - new Date(d.buy_date)) / 864e5)) : ''}`; };
+  [['buy','Prezzo di acquisto','number'],['work','Lavori e ricambi','number'],['paper','Passaggio e pratiche','number'],['other','Altre spese','number'],['sold','Prezzo di vendita','number'],['buy_date','Data acquisto','date'],['sale_date','Data vendita','date']].forEach(([k, t, type]) => {
+    const label = el('label', t), input = document.createElement('input'); input.type = type; input.value = d[k] || ''; input.oninput = () => { d[k] = input.value; show(); }; label.append(input); grid.append(label);
+  });
+  save.onclick = async () => { await send('/api/costs', 'PUT', { car_id: id, data: d }); totals(); say('Salvato.'); };
+  box.append(el('h3', d.name || 'Auto rimossa'), out, grid, save); show(); $('sheets').append(box);
+});
+totals();
 ['font','animations','section_order'].forEach(k => $(k).value = settings[k] || '');
 const patch = async p => { await send('/api/settings', 'PUT', { ...await api('/api/settings'), ...p }); say('Salvato.'); };
 $('save').onclick = () => patch({ font: $('font').value, animations: $('animations').value, section_order: $('section_order').value });
@@ -33,7 +66,7 @@ $('propose').onclick = async () => {
 };
 $('approve').onclick = () => patch(Object.fromEntries(['seo_title','seo_description','og_title','og_description'].map(k => [k, String(draft[k] || '')])));
 $('dl').onclick = async () => {
-  const data = { cars: await api('/api/cars'), settings: await api('/api/settings'), leads: await api('/api/lead') };
+  const data = { cars: await api('/api/cars'), settings: await api('/api/settings'), leads: await api('/api/lead'), costs: await api('/api/costs') };
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); a.download = `backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
 };
 })();

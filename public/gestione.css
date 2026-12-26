@@ -14,3 +14,4 @@ body.embed{background:#f7f6f2;color:#171816}body.embed main{padding:4px 0;margin
 body.embed .stats div,body.embed .card,body.embed article{background:#fff;border-color:#e4e3dc;color:#62645c}
 body.embed .stats b,body.embed article h3{color:#171816}body.embed input,body.embed select,body.embed textarea{background:#fff;color:#171816;border-color:#d8d7cf}
 body.embed button.ghost{background:#e9e8e2;color:#171816}body.embed article p{color:#171816}
+details{margin-top:14px}summary{cursor:pointer;font-weight:700}.chat p{margin:8px 0;white-space:pre-wrap}details textarea,details>input{margin:8px 0}

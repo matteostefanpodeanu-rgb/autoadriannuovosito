@@ -17,7 +17,7 @@ export async function notify(env, lead) {
   if (mailReady(env)) {
     for (const to of list(env.NOTIFY_EMAILS)) jobs.push(sendMail(env, to, lead.type === 'vendo' ? 'Nuova auto in vendita' : 'Nuova richiesta dal sito', [lead.name, lead.contact, lead.car, lead.message].filter(Boolean).join('\n'), { origin: lead.origin, lead, staff: true, kicker: 'AVVISO GESTORI', title: ['NUOVA', 'RICHIESTA.'] }));
     // testo fisso: nessun dato scritto dal visitatore
-    if (lead.confirm && isEmail(lead.email)) jobs.push(sendMail(env, lead.email, 'Abbiamo ricevuto la tua richiesta', 'Ciao,\ngrazie per averci scritto. Abbiamo ricevuto la tua richiesta e ti ricontatteremo il prima possibile.\n\nAutoAdrianMotors', { origin: lead.origin, lead: { car: lead.car, type: lead.type }, title: ['CIAO,', 'RICEVUTA.'], step: 1 }));
+    if (lead.confirm && isEmail(lead.email)) jobs.push(sendMail(env, lead.email, 'Abbiamo ricevuto la tua richiesta', 'Ciao,\ngrazie per averci scritto. Abbiamo ricevuto la tua richiesta e ti ricontatteremo il prima possibile.\n\nAutoAdrianMotors', { origin: lead.origin, lead: { car: lead.car, type: lead.type, token: lead.token }, title: ['CIAO,', 'RICEVUTA.'], step: 1 }));
   }
   await Promise.allSettled(jobs);
 }

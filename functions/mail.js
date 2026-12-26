@@ -25,7 +25,8 @@ async function layout(env, text, view) {
     body = info + `<div style="font:15px/1.7 Arial;color:#dddddd">${esc(text).replace(/\n/g, '<br>')}</div>`;
     if (step) body += '<table width="100%" cellspacing="6" style="margin:22px 0"><tr>' + ['01 Ricevuta', '02 In carico', '03 Appuntamento'].map((n, i) => `<td width="33%" style="border-top:3px solid ${i < step ? '#e10600' : '#333333'};padding-top:9px;font:bold 12px Arial;color:${i < step ? '#ffffff' : '#666666'}">${n}</td>`).join('') + '</tr></table>';
     else body += '<br>';
-    if (origin) buttons += button(car ? 'Vedi le auto' : 'Visita il sito', origin + '/#auto', true);
+    if (origin && lead.token) buttons += button('Rispondi o prendi appuntamento', origin + '/cliente.html#' + lead.token, true);
+    if (origin) buttons += button(car ? 'Vedi le auto' : 'Visita il sito', origin + '/#auto', !lead.token);
     if (s.whatsapp) buttons += button('Scrivici su WhatsApp', 'https://wa.me/' + String(s.whatsapp).replace(/\D/g, ''));
     if (s.phone) buttons += button('Chiama', 'tel:' + String(s.phone).replace(/[^\d+]/g, ''));
   }

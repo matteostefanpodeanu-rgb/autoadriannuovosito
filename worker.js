@@ -8,6 +8,7 @@ import * as settings from './functions/api/settings.js';
 import { lead, seo } from './functions/api/extra.js';
 import { costs } from './functions/api/costs.js';
 import { reply } from './functions/api/send.js';
+import { area, agenda } from './functions/api/area.js';
 import { page } from './functions/pages.js';
 
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -29,6 +30,10 @@ export default {
     if (url.pathname === '/api/reply' && request.method === 'POST') {
       try { return await reply({ request, env }); }
       catch (error) { console.error(error); return json({ error: 'Invio non riuscito.' }, 500); }
+    }
+    if ((url.pathname === '/api/client' || url.pathname === '/api/agenda') && request.method === 'POST') {
+      try { return await (url.pathname === '/api/client' ? area : agenda)({ request, env, waitUntil: ctx && (p => ctx.waitUntil(p)) }); }
+      catch (error) { console.error(error); return json({ error: 'Errore temporaneo del servizio.' }, 500); }
     }
     let handlers;
     let params = {};

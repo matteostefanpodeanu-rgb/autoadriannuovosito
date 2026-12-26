@@ -31,7 +31,7 @@ const defaults = {
   ga_id: '',
   ads_id: '',
   meta_pixel: '',
-  font: '', animations: '', section_order: '',
+  appt_days: '', appt_hours: '', font: '', animations: '', section_order: '',
   primary_color: '#c9342e'
 };
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });

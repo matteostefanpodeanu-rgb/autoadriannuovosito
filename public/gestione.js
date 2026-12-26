@@ -28,6 +28,8 @@ $('tot').textContent = leads.length;
 $('mese').textContent = leads.filter(l => l.created_at.startsWith(month)).length;
 $('vendo').textContent = leads.filter(l => l.type === 'vendo').length;
 if (!leads.length) $('leads').append(el('p', 'Ancora nessuna richiesta.'));
+const cards = {};
+const drawAgenda = list => { const next = list.filter(l => l.appt_state && l.appt_at >= new Date().toLocaleDateString('sv-SE')).sort((a, b) => a.appt_at.localeCompare(b.appt_at)); $('agenda').replaceChildren(...next.map(l => el('p', `${l.appt_at} · ${l.name || l.contact} · ${l.car || ''} (${l.appt_state})`))); if (!next.length) $('agenda').textContent = 'Nessun appuntamento in programma.'; };
 const render = (l, top) => {
   const box = el('article', ''), row = el('div', ''), del = el('button', 'Elimina'); row.className = 'row'; del.className = 'ghost';
   const email = l.email || (l.contact.includes('@') ? l.contact : ''), phone = l.phone || (l.contact.includes('@') ? '' : l.contact), pref = l.pref || 'entrambi', sell = l.type === 'vendo';
@@ -64,9 +66,30 @@ const render = (l, top) => {
   const wants = { email: 'email', whatsapp: 'WhatsApp', entrambi: 'email o WhatsApp' }[pref];
   box.append(el('h3', l.name || 'Senza nome'), el('small', [sell ? 'Vuole vendere' : 'Informazioni', l.created_at, phone, email, 'Preferisce: ' + wants].filter(Boolean).join(' · ')), el('p', [l.car, l.message].filter(Boolean).join(': ')), row, edit);
   del.onclick = async () => { if (del.textContent === 'Elimina') return del.textContent = 'Conferma eliminazione'; await api('/api/lead?id=' + l.id, { method: 'DELETE' }); box.remove(); };
+  const d = document.createElement('details'), head = el('summary', ''), chat = el('div', ''), text = document.createElement('textarea'), when = document.createElement('input'), tools = el('div', '');
+  chat.className = 'chat'; tools.className = 'row'; text.placeholder = 'Scrivi al cliente'; when.type = 'datetime-local';
+  const url = `${location.origin}/cliente.html#${l.token}`;
+  const label = x => head.textContent = 'Appuntamento e messaggi' + (x.appt_state ? ` · ${x.appt_state} ${x.appt_at}` : '') + (x.unread ? ' · NUOVA RISPOSTA' : '');
+  const act = async (action, extra) => {
+    const r = await send('/api/agenda', 'POST', { id: l.id, action, ...extra });
+    chat.replaceChildren(...r.messages.map(m => el('p', (m.who === 'noi' ? 'Voi: ' : 'Cliente: ') + m.text)));
+  };
+  const button = (t, fn) => { const b = el('button', t); b.onclick = fn; tools.append(b); };
+  button('Invia messaggio', async () => { if (!text.value.trim()) return; await act('message', { text: text.value }); text.value = ''; });
+  button('Proponi data', () => when.value ? act('offer', { at: when.value.replace('T', ' ') }) : say('Scegli data e ora.'));
+  button('Conferma data del cliente', () => act('confirm'));
+  button('Copia link cliente', async () => { await navigator.clipboard.writeText(url).catch(() => {}); say(url); });
+  if (l.phone && l.pref !== 'email') { const n = l.phone.replace(/[^\d+]/g, ''); const a = el('a', 'Manda il link su WhatsApp'); a.target = '_blank'; a.href = `https://wa.me/${n.startsWith('+') ? n.slice(1) : '39' + n}?text=${encodeURIComponent('Ciao, qui puoi rispondere e scegliere l’appuntamento: ' + url)}`; tools.append(a); }
+  label(l); d.append(head, chat, text, when, tools); box.append(d);
+  d.ontoggle = () => d.open && act('get');
+  cards[l.id] = { label, poll: () => d.open && act('get') };
   $('leads')[top ? 'prepend' : 'append'](box);
 };
 leads.forEach(l => render(l));
+drawAgenda(leads);
+$('appt_days').value = settings.appt_days || '1,2,3,4,5,6';
+$('appt_hours').value = settings.appt_hours || '09:00,10:00,11:00,15:00,16:00,17:00,18:00';
+$('hours_save').onclick = async () => { await send('/api/settings', 'PUT', { ...await api('/api/settings'), appt_days: $('appt_days').value, appt_hours: $('appt_hours').value }); say('Orari salvati.'); };
 // controllo ogni 4 secondi: aggiunge solo le nuove, senza toccare ciò che stai scrivendo
 const seen = new Set(leads.map(l => l.id));
 let busy = false;
@@ -75,7 +98,9 @@ const refresh = async () => {
   busy = true;
   try {
     const r = await fetch('/api/lead', { cache: 'no-store' });
-    const fresh = r.ok ? (await r.json()).filter(l => !seen.has(l.id)) : [];
+    const all = r.ok ? await r.json() : null;
+    if (all) { drawAgenda(all); all.forEach(l => { cards[l.id]?.label(l); cards[l.id]?.poll(); }); }
+    const fresh = (all || []).filter(l => !seen.has(l.id));
     if (fresh.length) {
       if (!seen.size) $('leads').replaceChildren();
       fresh.reverse().forEach(l => { seen.add(l.id); leads.unshift(l); render(l, true); });

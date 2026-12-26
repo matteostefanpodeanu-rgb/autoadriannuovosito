@@ -4,9 +4,9 @@ import { isAdmin } from '../_shared/auth.js';
 const json = (b, s = 200) => Response.json(b, { status: s, headers: { 'Cache-Control': 'no-store' } });
 const table = db => db.prepare('CREATE TABLE IF NOT EXISTS leads (id TEXT PRIMARY KEY, type TEXT, name TEXT, contact TEXT, car TEXT, message TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)').run();
 let ready = false;
-async function columns(db) {
+export async function columns(db) {
   if (ready) return;
-  for (const c of ["status TEXT DEFAULT 'nuova'", "note TEXT DEFAULT ''", "owner TEXT DEFAULT ''", "wa_ok INTEGER DEFAULT 0", "email TEXT DEFAULT ''", "phone TEXT DEFAULT ''", "pref TEXT DEFAULT 'entrambi'"]) await db.prepare('ALTER TABLE leads ADD COLUMN ' + c).run().catch(() => {});
+  for (const c of ["status TEXT DEFAULT 'nuova'", "note TEXT DEFAULT ''", "owner TEXT DEFAULT ''", "wa_ok INTEGER DEFAULT 0", "email TEXT DEFAULT ''", "phone TEXT DEFAULT ''", "pref TEXT DEFAULT 'entrambi'", "token TEXT", "appt_at TEXT DEFAULT ''", "appt_state TEXT DEFAULT ''", "unread INTEGER DEFAULT 0"]) await db.prepare('ALTER TABLE leads ADD COLUMN ' + c).run().catch(() => {});
   ready = true;
 }
 const clean = (v, n) => String(v ?? '').trim().slice(0, n);
@@ -19,6 +19,7 @@ export async function lead({ request, env, waitUntil }) {
     const phone = clean(i.phone, 30), email = clean(i.email, 120), asked = ['email', 'whatsapp', 'entrambi'].includes(i.pref) ? i.pref : 'entrambi';
     // con “Entrambi” basta un recapito: la preferenza segue quello inserito
     const pref = asked !== 'entrambi' ? asked : !phone && email ? 'email' : !email && phone ? 'whatsapp' : 'entrambi';
+    const token = crypto.randomUUID().replaceAll('-', '');
     const contact = [phone, email].filter(Boolean).join(' / ');
     if (pref !== 'whatsapp' && !isEmail(email)) return json({ error: 'Inserisci un’email valida.' }, 400);
     if (pref !== 'email' && phone.replace(/\D/g, '').length < 6) return json({ error: 'Inserisci il numero di telefono.' }, 400);
@@ -26,9 +27,9 @@ export async function lead({ request, env, waitUntil }) {
     const { n } = await env.DB.prepare("SELECT COUNT(*) n FROM leads WHERE created_at > datetime('now','-1 minute')").first();
     if (n >= 10) return json({ error: 'Troppe richieste, riprova tra poco.' }, 429);
     await env.DB.prepare("DELETE FROM leads WHERE created_at < datetime('now','-12 months')").run();
-    await env.DB.prepare('INSERT INTO leads (id,type,name,contact,car,message,wa_ok,email,phone,pref) VALUES (?,?,?,?,?,?,?,?,?,?)').bind(crypto.randomUUID(), clean(i.type, 20), clean(i.name, 80), contact, clean(i.car, 120), clean(i.message, 700), pref === 'email' ? 0 : 1, email, phone, pref).run();
+    await env.DB.prepare('INSERT INTO leads (id,type,name,contact,car,message,wa_ok,email,phone,pref,token) VALUES (?,?,?,?,?,?,?,?,?,?,?)').bind(crypto.randomUUID(), clean(i.type, 20), clean(i.name, 80), contact, clean(i.car, 120), clean(i.message, 700), pref === 'email' ? 0 : 1, email, phone, pref, token).run();
     const again = await env.DB.prepare("SELECT COUNT(*) n FROM leads WHERE contact=? AND created_at > datetime('now','-1 hour')").bind(contact).first();
-    const job = notify(env, { origin: new URL(request.url).origin, pref, confirm: again.n <= 1 && pref !== 'whatsapp', email, phone, waOk: pref !== 'email', type: i.type, name: clean(i.name, 80), contact, car: clean(i.car, 120), message: clean(i.message, 700) });
+    const job = notify(env, { token, origin: new URL(request.url).origin, pref, confirm: again.n <= 1 && pref !== 'whatsapp', email, phone, waOk: pref !== 'email', type: i.type, name: clean(i.name, 80), contact, car: clean(i.car, 120), message: clean(i.message, 700) });
     if (waitUntil) waitUntil(job); else await job;
     return json({ ok: true });
   }
@@ -50,6 +51,8 @@ export async function lead({ request, env, waitUntil }) {
     await env.DB.prepare('DELETE FROM leads WHERE id = ?').bind(new URL(request.url).searchParams.get('id')).run();
     return json({ ok: true });
   }
+  await columns(env.DB);
+  await env.DB.prepare("UPDATE leads SET token=lower(hex(randomblob(16))) WHERE token IS NULL").run();
   return json((await env.DB.prepare('SELECT * FROM leads ORDER BY created_at DESC LIMIT 500').all()).results);
 }
 export async function seo({ request, env }) {

@@ -50,3 +50,4 @@
 .contact .contact-form .f-privacy{display:block}.contact .contact-form .f-privacy input{display:inline-block;width:20px;vertical-align:middle;margin-right:8px}
 .contact-form .sell{order:3;grid-column:1/-1!important;display:grid;grid-template-columns:1fr 1fr;gap:14px}.contact-form .sell[hidden]{display:none}
 .contact-form .f-type{order:3}.sell-band{margin-top:22px}
+.contact-form .f-phone{order:2;grid-column:span 1}.contact .contact-form .f-email,.contact .contact-form .f-pref{order:2;grid-column:1/-1}.f-pref{display:flex;flex-wrap:wrap;gap:18px;border:1px solid #ffffff24;border-radius:10px;padding:12px 14px}.f-pref legend{font-size:13px;font-weight:600}.contact .contact-form .f-pref label{display:flex;align-items:center;gap:8px}.contact .contact-form .f-pref input{width:18px;min-height:18px}

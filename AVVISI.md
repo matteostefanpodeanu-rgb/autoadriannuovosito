@@ -45,3 +45,25 @@ Ciao! 👋 Benvenuto in *AutoAdrianMotors*. Scrivici quale auto ti interessa, op
 
 Messaggio di assenza:
 Grazie per il messaggio. Ora non siamo disponibili: ti rispondiamo appena riapriamo. *AutoAdrianMotors*
+
+## Invio diretto dal pannello
+
+Modelli da far approvare (lingua Italiano), poi inserisci i nomi su Cloudflare. Sostituisci IL_TUO_NUMERO.
+
+WA_RISPOSTA_PRESA
+Ciao {{1}}, abbiamo ricevuto la tua richiesta e ce ne stiamo occupando. Per scriverci: IL_TUO_NUMERO. *AutoAdrianMotors*
+
+WA_RISPOSTA_APPUNTAMENTO
+Ciao {{1}}, ti proponiamo un appuntamento il {{2}} alle {{3}}. Confermalo al numero IL_TUO_NUMERO. *AutoAdrianMotors*
+
+WA_RISPOSTA_FOTO
+Ciao {{1}}, per valutare la tua auto inviaci foto e chilometri al numero IL_TUO_NUMERO. *AutoAdrianMotors*
+
+WA_RISPOSTA_DISPONIBILE
+Ciao {{1}}, l'auto {{2}} è disponibile. Per vederla scrivici al numero IL_TUO_NUMERO. *AutoAdrianMotors*
+
+## Email automatiche con Gmail (senza dominio)
+1. Con il Gmail aziendale apri script.google.com, nuovo progetto, incolla gmail-script.gs e cambia SECRET.
+2. Distribuisci > Nuova distribuzione > App web. Esegui come: te. Accesso: chiunque. Autorizza e copia l'indirizzo che finisce con /exec.
+3. Su Cloudflare (Variables and Secrets) aggiungi come Secret: MAIL_URL (indirizzo /exec) e MAIL_SECRET (la stessa SECRET).
+4. NOTIFY_EMAILS: indirizzi dei gestori, separati da virgola.

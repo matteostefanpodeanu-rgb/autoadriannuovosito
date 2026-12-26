@@ -15,7 +15,7 @@ $('check').onclick = async () => {
   else if (l.s === 401) t = 'La funzione richieste è attiva, ma non hai fatto l’accesso in “Annunci e contenuti”.';
   else if (l.s !== 200) t = `Errore ${l.s}: controlla che il database D1 sia collegato con il nome DB.`;
   else {
-    const p = await ask('/api/lead', { method: 'POST', body: JSON.stringify({ name: 'Prova di sistema', contact: '00000', privacy: true }) });
+    const p = await ask('/api/lead', { method: 'POST', body: JSON.stringify({ name: 'Prova di sistema', phone: '000000', pref: 'whatsapp', privacy: true }) });
     t = p.s === 200 ? 'Tutto funziona: ho creato una “Prova di sistema”. Ricarica la pagina per vederla, poi eliminala.' : `Il salvataggio fallisce (errore ${p.s}). ${p.d?.error || ''}`;
   }
   say(t);
@@ -29,24 +29,39 @@ $('vendo').textContent = leads.filter(l => l.type === 'vendo').length;
 if (!leads.length) $('leads').append(el('p', 'Ancora nessuna richiesta.'));
 leads.forEach(l => {
   const box = el('article', ''), row = el('div', ''), del = el('button', 'Elimina'); row.className = 'row'; del.className = 'ghost';
-  const link = (t, href) => { const a = el('a', t); a.href = href; row.append(a); };
-  if (l.contact.includes('@')) link('Rispondi via email', 'mailto:' + l.contact);
-  else { const n = l.contact.replace(/[^\d+]/g, ''); link('Chiama', 'tel:' + n); link('WhatsApp', 'https://wa.me/' + (n.startsWith('+') ? n.slice(1) : '39' + n)); }
-  row.append(del);
-  if (!l.contact.includes('@')) {
-    const n = l.contact.replace(/[^\d+]/g, ''), to = n.startsWith('+') ? n.slice(1) : '39' + n, hi = `Ciao ${l.name || ''},`.replace(' ,', ',');
-    [['Presa in carico', `${hi}\nabbiamo ricevuto la tua richiesta e ce ne stiamo occupando.\n\n*AutoAdrianMotors*`],
-     ['Appuntamento', `${hi}\nti proponiamo un appuntamento:\n📅 *Giorno:* \n🕒 *Ora:* \n📍 *Dove:* ${settings.legal_address || ''}\n\nCi confermi?\n*AutoAdrianMotors*`],
-     l.type === 'vendo' ? ['Chiedi foto', `${hi}\nper valutare la tua auto ci servono:\n📸 foto esterne e interne\n🔢 chilometri attuali\n🛠️ tagliandi e difetti noti\n\n*AutoAdrianMotors*`] : ['Auto disponibile', `${hi}\nl’auto che ti interessa è disponibile:\n🚘 *${l.car || ''}*\n\nVuoi venire a vederla?\n*AutoAdrianMotors*`]
-    ].forEach(([t, text]) => link(t, `https://wa.me/${to}?text=${encodeURIComponent(text)}`));
+  const email = l.email || (l.contact.includes('@') ? l.contact : ''), phone = l.phone || (l.contact.includes('@') ? '' : l.contact), pref = l.pref || 'entrambi', sell = l.type === 'vendo';
+  const link = (t, href) => { const a = el('a', t); a.href = href; a.target = '_blank'; a.rel = 'noopener'; row.append(a); };
+  const num = phone.replace(/[^\d+]/g, ''), wa = num.startsWith('+') ? num.slice(1) : '39' + num;
+  if (phone) link('Chiama', 'tel:' + num);
+  const kinds = [['presa', 'Presa in carico'], ['appuntamento', 'Appuntamento'], sell ? ['foto', 'Chiedi foto'] : ['disponibile', 'Auto disponibile']];
+  const day = document.createElement('input'), time = document.createElement('input'); day.type = 'date'; time.type = 'time';
+  if (email && pref !== 'whatsapp') {
+    kinds.forEach(([kind, t]) => {
+      const b = el('button', 'Email: ' + t); row.append(b);
+      b.onclick = async () => {
+        if (kind === 'appuntamento' && !day.isConnected) { row.append(day, time); return say('Scegli giorno e ora, poi premi di nuovo.'); }
+        if (kind === 'appuntamento' && !(day.value && time.value)) return say('Scegli giorno e ora.');
+        b.disabled = true; say('Invio in corso…');
+        const r = await fetch('/api/reply', { method: 'POST', body: JSON.stringify({ id: l.id, kind, channel: 'email', day: day.value.split('-').reverse().join('/'), time: time.value }) });
+        const d = await r.json().catch(() => ({}));
+        b.disabled = !!r.ok; say(r.ok ? 'Email inviata.' : d.error || 'Invio non riuscito.');
+      };
+    });
   }
+  if (phone && pref !== 'email') {
+    const hi = `Ciao ${l.name || ''},`.replace(' ,', ',');
+    const texts = { presa: `${hi}\nabbiamo ricevuto la tua richiesta e ce ne stiamo occupando.`, appuntamento: `${hi}\nti proponiamo un appuntamento:\n📅 *Giorno:* \n🕒 *Ora:* \n📍 *Dove:* ${settings.legal_address || ''}\n\nCi confermi?`, foto: `${hi}\nper valutare la tua auto ci servono:\n📸 foto esterne e interne\n🔢 chilometri attuali`, disponibile: `${hi}\nl’auto che ti interessa è disponibile:\n🚘 *${l.car || ''}*\n\nVuoi venire a vederla?` };
+    kinds.forEach(([kind, t]) => link('WhatsApp: ' + t, `https://wa.me/${wa}?text=${encodeURIComponent(texts[kind] + '\n\n*AutoAdrianMotors*')}`));
+  }
+  row.append(del);
   const edit = el('div', ''); edit.className = 'edit';
   const sel = document.createElement('select'), owner = document.createElement('input'), note = document.createElement('textarea'), save = el('button', 'Salva stato');
   ['nuova','contattato','appuntamento','chiusa','persa'].forEach(v => sel.add(new Option(v[0].toUpperCase() + v.slice(1), v)));
   sel.value = l.status || 'nuova'; owner.value = l.owner || ''; owner.placeholder = 'Seguita da'; note.value = l.note || ''; note.placeholder = 'Note interne';
   edit.append(sel, owner, note, save); box.dataset.status = sel.value;
-  save.onclick = async () => { await send('/api/lead', 'PATCH', { id: l.id, status: sel.value, owner: owner.value, note: note.value }); box.dataset.status = sel.value; say('Salvato.'); };
-  box.append(el('h3', l.name || 'Senza nome'), el('small', [l.type === 'vendo' ? 'Vuole vendere' : 'Informazioni', l.created_at, l.contact].join(' · ')), el('p', [l.car, l.message].filter(Boolean).join(': ')), row, edit);
+  save.onclick = async () => { const d = await send('/api/lead', 'PATCH', { id: l.id, status: sel.value, owner: owner.value, note: note.value }); box.dataset.status = sel.value; say(d.mailed ? 'Salvato. Email di aggiornamento inviata al cliente.' : 'Salvato.'); };
+  const wants = { email: 'email', whatsapp: 'WhatsApp', entrambi: 'email o WhatsApp' }[pref];
+  box.append(el('h3', l.name || 'Senza nome'), el('small', [sell ? 'Vuole vendere' : 'Informazioni', l.created_at, phone, email, 'Preferisce: ' + wants].filter(Boolean).join(' · ')), el('p', [l.car, l.message].filter(Boolean).join(': ')), row, edit);
   del.onclick = async () => { if (del.textContent === 'Elimina') return del.textContent = 'Conferma eliminazione'; await api('/api/lead?id=' + l.id, { method: 'DELETE' }); box.remove(); };
   $('leads').append(box);
 });

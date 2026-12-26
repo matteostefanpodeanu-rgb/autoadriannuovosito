@@ -62,7 +62,7 @@ fetch('/api/settings').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(s 
   if (form) {
     const extra = document.createElement('div');
     extra.className = 'extra';
-    extra.innerHTML = '<label class="f-type">Richiesta <select name="type"><option value="info">Informazioni su un’auto</option><option value="vendo">Voglio vendere la mia auto</option></select></label><label class="f-contact">Telefono o email <input name="contact" maxlength="120" autocomplete="tel"></label><input class="hp" name="x_trap" autocomplete="off" tabindex="-1" aria-hidden="true"><label class="f-privacy"><input type="checkbox" name="privacy"> Ho letto l’<a href="/privacy.html">informativa privacy</a></label><label class="f-privacy"><input type="checkbox" name="wa_ok"> Voglio ricevere la conferma su WhatsApp</label><button type="button" class="primary-action">Invia richiesta</button><p role="status"></p>';
+    extra.innerHTML = '<label class="f-type">Richiesta <select name="type"><option value="info">Informazioni su un’auto</option><option value="vendo">Voglio vendere la mia auto</option></select></label><label class="f-phone">Telefono <input name="phone" type="tel" maxlength="30" autocomplete="tel"></label><label class="f-email">Email <input name="email" type="email" maxlength="120" autocomplete="email"></label><fieldset class="f-pref"><legend>Come vuoi essere contattato?</legend><label><input type="radio" name="pref" value="email"> Email</label><label><input type="radio" name="pref" value="whatsapp"> WhatsApp</label><label><input type="radio" name="pref" value="entrambi" checked> Entrambi</label></fieldset><input class="hp" name="x_trap" autocomplete="off" tabindex="-1" aria-hidden="true"><label class="f-privacy"><input type="checkbox" name="privacy"> Ho letto l’<a href="/privacy.html">informativa privacy</a></label><button type="button" class="primary-action">Invia richiesta</button><p role="status"></p>';
     form.append(extra);
     const q = n => extra.querySelector('[name=' + n + ']'), out = extra.querySelector('[role=status]');
     const sell = document.createElement('div'); sell.className = 'sell'; sell.hidden = true;
@@ -75,7 +75,7 @@ fetch('/api/settings').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(s 
     document.querySelector('.contact-copy > p')?.after(band);
     extra.querySelector('button').onclick = async () => {
       const car = document.getElementById('contact-car');
-      const r = await fetch('/api/lead', {method:'POST', body:JSON.stringify({type:q('type').value, contact:q('contact').value, website:q('x_trap').value, privacy:q('privacy').checked, wa_ok:q('wa_ok').checked, name:document.getElementById('contact-name').value, car:car.value ? car.selectedOptions[0].textContent : '', message:[...(sell.hidden ? [] : [...sell.querySelectorAll('input')].filter(i => i.value).map(i => i.dataset.s + ': ' + i.value)), document.getElementById('contact-message').value].filter(Boolean).join(', ')})}).catch(() => null);
+      const r = await fetch('/api/lead', {method:'POST', body:JSON.stringify({type:q('type').value, phone:q('phone').value, email:q('email').value, pref:extra.querySelector('[name=pref]:checked').value, website:q('x_trap').value, privacy:q('privacy').checked, name:document.getElementById('contact-name').value, car:car.value ? car.selectedOptions[0].textContent : '', message:[...(sell.hidden ? [] : [...sell.querySelectorAll('input')].filter(i => i.value).map(i => i.dataset.s + ': ' + i.value)), document.getElementById('contact-message').value].filter(Boolean).join(', ')})}).catch(() => null);
       out.textContent = r?.ok ? 'Richiesta inviata, ti ricontattiamo.' : (await r?.json().catch(() => null))?.error || 'Invio non riuscito, riprova.';
       if (r?.ok) { window.gtag?.('event', 'generate_lead'); window.fbq?.('track', 'Lead'); }
     };
@@ -85,7 +85,7 @@ fetch('/api/settings').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(s 
     if (/^(tel:|mailto:)/.test(href)) { window.gtag?.('event', 'contact', {method: href.split(':')[0]}); window.fbq?.('track', 'Contact'); }
   });
   form?.addEventListener('submit', () => { const v = n => form.querySelector('[name=' + n + ']');
-    if (v('contact')?.value.trim().length >= 5 && v('privacy').checked) form.querySelector('.extra > button').click();
+    if ((v('phone')?.value.trim() || v('email')?.value.trim()) && v('privacy').checked) form.querySelector('.extra > button').click();
     window.gtag?.('event', 'contact', {method:'whatsapp'}); window.fbq?.('track', 'Contact'); });
   const foot = document.querySelector('footer');
   if (foot) {

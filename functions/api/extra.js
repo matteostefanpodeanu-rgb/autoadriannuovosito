@@ -1,9 +1,10 @@
 import { notify } from '../notify.js';
+import { isEmail, mailReady, sendMail } from '../mail.js';
 import { isAdmin } from '../_shared/auth.js';
 const json = (b, s = 200) => Response.json(b, { status: s, headers: { 'Cache-Control': 'no-store' } });
 const table = db => db.prepare('CREATE TABLE IF NOT EXISTS leads (id TEXT PRIMARY KEY, type TEXT, name TEXT, contact TEXT, car TEXT, message TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)').run();
 async function columns(db) {
-  for (const c of ["status TEXT DEFAULT 'nuova'", "note TEXT DEFAULT ''", "owner TEXT DEFAULT ''"]) await db.prepare('ALTER TABLE leads ADD COLUMN ' + c).run().catch(() => {});
+  for (const c of ["status TEXT DEFAULT 'nuova'", "note TEXT DEFAULT ''", "owner TEXT DEFAULT ''", "wa_ok INTEGER DEFAULT 0", "email TEXT DEFAULT ''", "phone TEXT DEFAULT ''", "pref TEXT DEFAULT 'entrambi'"]) await db.prepare('ALTER TABLE leads ADD COLUMN ' + c).run().catch(() => {});
 }
 const clean = (v, n) => String(v ?? '').trim().slice(0, n);
 export async function lead({ request, env }) {
@@ -12,21 +13,32 @@ export async function lead({ request, env }) {
   if (request.method === 'POST') {
     const i = await request.json().catch(() => ({}));
     if (i.website) return json({ ok: true });
-    const contact = clean(i.contact, 120);
-    if (!i.privacy || contact.length < 5) return json({ error: 'Inserisci un recapito e conferma di aver letto l’informativa.' }, 400);
+    const phone = clean(i.phone, 30), email = clean(i.email, 120), pref = ['email', 'whatsapp', 'entrambi'].includes(i.pref) ? i.pref : 'entrambi';
+    const contact = [phone, email].filter(Boolean).join(' / ');
+    if (pref !== 'whatsapp' && !isEmail(email)) return json({ error: 'Inserisci un’email valida.' }, 400);
+    if (pref !== 'email' && phone.replace(/\D/g, '').length < 6) return json({ error: 'Inserisci il numero di telefono.' }, 400);
+    if (!i.privacy) return json({ error: 'Conferma di aver letto l’informativa privacy.' }, 400);
     const { n } = await env.DB.prepare("SELECT COUNT(*) n FROM leads WHERE created_at > datetime('now','-1 minute')").first();
     if (n >= 10) return json({ error: 'Troppe richieste, riprova tra poco.' }, 429);
     await env.DB.prepare("DELETE FROM leads WHERE created_at < datetime('now','-12 months')").run();
-    await env.DB.prepare('INSERT INTO leads (id,type,name,contact,car,message) VALUES (?,?,?,?,?,?)').bind(crypto.randomUUID(), clean(i.type, 20), clean(i.name, 80), contact, clean(i.car, 120), clean(i.message, 700)).run();
-    await notify(env, { waOk: i.wa_ok === true, type: i.type, name: clean(i.name, 80), contact, car: clean(i.car, 120), message: clean(i.message, 700) });
+    await env.DB.prepare('INSERT INTO leads (id,type,name,contact,car,message,wa_ok,email,phone,pref) VALUES (?,?,?,?,?,?,?,?,?,?)').bind(crypto.randomUUID(), clean(i.type, 20), clean(i.name, 80), contact, clean(i.car, 120), clean(i.message, 700), pref === 'email' ? 0 : 1, email, phone, pref).run();
+    const again = await env.DB.prepare("SELECT COUNT(*) n FROM leads WHERE contact=? AND created_at > datetime('now','-1 hour')").bind(contact).first();
+    await notify(env, { origin: new URL(request.url).origin, pref, confirm: again.n <= 1 && pref !== 'whatsapp', email, phone, waOk: pref !== 'email', type: i.type, name: clean(i.name, 80), contact, car: clean(i.car, 120), message: clean(i.message, 700) });
     return json({ ok: true });
   }
   if (!await isAdmin(request, env)) return json({ error: 'Accesso richiesto.' }, 401);
   if (request.method === 'PATCH') {
     const i = await request.json().catch(() => ({}));
     if (!['nuova', 'contattato', 'appuntamento', 'chiusa', 'persa'].includes(i.status)) return json({ error: 'Stato non valido.' }, 400);
+    await columns(env.DB);
+    const old = await env.DB.prepare('SELECT * FROM leads WHERE id=?').bind(clean(i.id, 60)).first();
+    const news = { contattato: 'abbiamo preso in carico la tua richiesta.', appuntamento: 'la tua richiesta è passata alla fase di appuntamento. Ti confermiamo giorno e ora direttamente.', chiusa: 'la tua richiesta è stata conclusa. Grazie per averci scelto.' }[i.status];
+    const to = old?.email || (isEmail(old?.contact || '') ? old.contact : '');
     await env.DB.prepare('UPDATE leads SET status=?, note=?, owner=? WHERE id=?').bind(i.status, clean(i.note, 700), clean(i.owner, 40), clean(i.id, 60)).run();
-    return json({ ok: true });
+    let mailed = false;
+    if (news && to && old.status !== i.status && old.pref !== 'whatsapp' && mailReady(env))
+      mailed = await sendMail(env, to, 'AutoAdrianMotors: aggiornamento sulla tua richiesta', `Ciao ${old.name || ''},\n${news}\n\nAutoAdrianMotors`, { origin: new URL(request.url).origin, lead: old, title: [`CIAO ${(old.name || '').toUpperCase()},`, { contattato: 'CI SIAMO.', appuntamento: 'CI VEDIAMO.', chiusa: 'GRAZIE.' }[i.status]], step: { contattato: 2, appuntamento: 3 }[i.status] }).catch(() => false);
+    return json({ ok: true, mailed });
   }
   if (request.method === 'DELETE') {
     await env.DB.prepare('DELETE FROM leads WHERE id = ?').bind(new URL(request.url).searchParams.get('id')).run();

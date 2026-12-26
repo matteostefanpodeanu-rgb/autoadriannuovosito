@@ -1,4 +1,5 @@
 (async () => {
+if (location.search.startsWith('?embed')) document.body.classList.add('embed');
 const $ = id => document.getElementById(id), say = t => $('msg').textContent = t;
 const tab = () => { const id = location.hash.slice(1) || 'richieste'; document.querySelectorAll('section').forEach(x => x.classList.toggle('on', x.id === id)); document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.hash === '#' + id)); };
 addEventListener('hashchange', tab); tab();
@@ -27,7 +28,7 @@ $('tot').textContent = leads.length;
 $('mese').textContent = leads.filter(l => l.created_at.startsWith(month)).length;
 $('vendo').textContent = leads.filter(l => l.type === 'vendo').length;
 if (!leads.length) $('leads').append(el('p', 'Ancora nessuna richiesta.'));
-leads.forEach(l => {
+const render = (l, top) => {
   const box = el('article', ''), row = el('div', ''), del = el('button', 'Elimina'); row.className = 'row'; del.className = 'ghost';
   const email = l.email || (l.contact.includes('@') ? l.contact : ''), phone = l.phone || (l.contact.includes('@') ? '' : l.contact), pref = l.pref || 'entrambi', sell = l.type === 'vendo';
   const link = (t, href) => { const a = el('a', t); a.href = href; a.target = '_blank'; a.rel = 'noopener'; row.append(a); };
@@ -63,8 +64,30 @@ leads.forEach(l => {
   const wants = { email: 'email', whatsapp: 'WhatsApp', entrambi: 'email o WhatsApp' }[pref];
   box.append(el('h3', l.name || 'Senza nome'), el('small', [sell ? 'Vuole vendere' : 'Informazioni', l.created_at, phone, email, 'Preferisce: ' + wants].filter(Boolean).join(' · ')), el('p', [l.car, l.message].filter(Boolean).join(': ')), row, edit);
   del.onclick = async () => { if (del.textContent === 'Elimina') return del.textContent = 'Conferma eliminazione'; await api('/api/lead?id=' + l.id, { method: 'DELETE' }); box.remove(); };
-  $('leads').append(box);
-});
+  $('leads')[top ? 'prepend' : 'append'](box);
+};
+leads.forEach(l => render(l));
+// controllo ogni 4 secondi: aggiunge solo le nuove, senza toccare ciò che stai scrivendo
+const seen = new Set(leads.map(l => l.id));
+let busy = false;
+const refresh = async () => {
+  if (busy || document.hidden) return;
+  busy = true;
+  try {
+    const r = await fetch('/api/lead', { cache: 'no-store' });
+    const fresh = r.ok ? (await r.json()).filter(l => !seen.has(l.id)) : [];
+    if (fresh.length) {
+      if (!seen.size) $('leads').replaceChildren();
+      fresh.reverse().forEach(l => { seen.add(l.id); leads.unshift(l); render(l, true); });
+      $('tot').textContent = leads.length;
+      $('mese').textContent = leads.filter(l => l.created_at.startsWith(month)).length;
+      $('vendo').textContent = leads.filter(l => l.type === 'vendo').length;
+      say('È arrivata una nuova richiesta.');
+    }
+  } catch {} finally { busy = false; }
+};
+setInterval(refresh, 4000);
+document.addEventListener('visibilitychange', refresh);
 const cars = await api('/api/cars');
 const sheets = Object.fromEntries((await api('/api/costs')).map(r => [r.car_id, JSON.parse(r.data)]));
 cars.forEach(c => sheets[c.id] = { ...sheets[c.id], name: `${c.brand} ${c.model} ${c.year}`, list: c.price });
@@ -86,7 +109,7 @@ Object.entries(sheets).forEach(([id, d]) => {
 });
 totals();
 ['font','animations','section_order'].forEach(k => $(k).value = settings[k] || '');
-const patch = async p => { await send('/api/settings', 'PUT', { ...await api('/api/settings'), ...p }); say('Salvato.'); };
+const patch = async p => { await send('/api/settings', 'PUT', { ...await api('/api/settings'), ...p }); say('Salvato.'); if (parent !== window) parent.postMessage('settings-saved', location.origin); };
 $('save').onclick = () => patch({ font: $('font').value, animations: $('animations').value, section_order: $('section_order').value });
 let draft;
 $('propose').onclick = async () => {

@@ -9,3 +9,8 @@ button,.row a{padding:11px 20px;border:0;border-radius:10px;background:#e10600;c
 @media(max-width:760px){body{grid-template-columns:1fr}nav{flex-direction:row;overflow-x:auto;padding:12px}nav strong{display:none}nav a{white-space:nowrap}main{padding:18px}}
 .edit{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.edit>*{margin:0}.edit textarea{grid-column:1/-1}.edit button{justify-self:start}
 article[data-status=nuova]{border-left:4px solid #e10600}article[data-status=chiusa],article[data-status=persa]{opacity:.65}
+body.embed{display:block}body.embed nav{display:none}body.embed main{max-width:980px;padding:28px}
+body.embed{background:#f7f6f2;color:#171816}body.embed main{padding:4px 0;margin:0 auto}
+body.embed .stats div,body.embed .card,body.embed article{background:#fff;border-color:#e4e3dc;color:#62645c}
+body.embed .stats b,body.embed article h3{color:#171816}body.embed input,body.embed select,body.embed textarea{background:#fff;color:#171816;border-color:#d8d7cf}
+body.embed button.ghost{background:#e9e8e2;color:#171816}body.embed article p{color:#171816}

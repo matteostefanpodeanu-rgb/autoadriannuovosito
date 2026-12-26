@@ -13,12 +13,12 @@ import { page } from './functions/pages.js';
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === '/sitemap.xml' || url.pathname === '/robots.txt') return page(url, env);
     if (url.pathname === '/api/lead' || url.pathname === '/api/seo') {
       if (url.pathname === '/api/seo' && request.method !== 'POST') return json({ error: 'Metodo non supportato.' }, 405);
-      try { return await (url.pathname === '/api/lead' ? lead : seo)({ request, env }); }
+      try { return await (url.pathname === '/api/lead' ? lead : seo)({ request, env, waitUntil: ctx && (p => ctx.waitUntil(p)) }); }
       catch (error) { console.error(error); return json({ error: 'Errore temporaneo del servizio.' }, 500); }
     }
     if (url.pathname === '/api/costs') {

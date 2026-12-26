@@ -3,11 +3,14 @@ import { isEmail, mailReady, sendMail } from '../mail.js';
 import { isAdmin } from '../_shared/auth.js';
 const json = (b, s = 200) => Response.json(b, { status: s, headers: { 'Cache-Control': 'no-store' } });
 const table = db => db.prepare('CREATE TABLE IF NOT EXISTS leads (id TEXT PRIMARY KEY, type TEXT, name TEXT, contact TEXT, car TEXT, message TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)').run();
+let ready = false;
 async function columns(db) {
+  if (ready) return;
   for (const c of ["status TEXT DEFAULT 'nuova'", "note TEXT DEFAULT ''", "owner TEXT DEFAULT ''", "wa_ok INTEGER DEFAULT 0", "email TEXT DEFAULT ''", "phone TEXT DEFAULT ''", "pref TEXT DEFAULT 'entrambi'"]) await db.prepare('ALTER TABLE leads ADD COLUMN ' + c).run().catch(() => {});
+  ready = true;
 }
 const clean = (v, n) => String(v ?? '').trim().slice(0, n);
-export async function lead({ request, env }) {
+export async function lead({ request, env, waitUntil }) {
   await table(env.DB);
   await columns(env.DB);
   if (request.method === 'POST') {
@@ -23,7 +26,8 @@ export async function lead({ request, env }) {
     await env.DB.prepare("DELETE FROM leads WHERE created_at < datetime('now','-12 months')").run();
     await env.DB.prepare('INSERT INTO leads (id,type,name,contact,car,message,wa_ok,email,phone,pref) VALUES (?,?,?,?,?,?,?,?,?,?)').bind(crypto.randomUUID(), clean(i.type, 20), clean(i.name, 80), contact, clean(i.car, 120), clean(i.message, 700), pref === 'email' ? 0 : 1, email, phone, pref).run();
     const again = await env.DB.prepare("SELECT COUNT(*) n FROM leads WHERE contact=? AND created_at > datetime('now','-1 hour')").bind(contact).first();
-    await notify(env, { origin: new URL(request.url).origin, pref, confirm: again.n <= 1 && pref !== 'whatsapp', email, phone, waOk: pref !== 'email', type: i.type, name: clean(i.name, 80), contact, car: clean(i.car, 120), message: clean(i.message, 700) });
+    const job = notify(env, { origin: new URL(request.url).origin, pref, confirm: again.n <= 1 && pref !== 'whatsapp', email, phone, waOk: pref !== 'email', type: i.type, name: clean(i.name, 80), contact, car: clean(i.car, 120), message: clean(i.message, 700) });
+    if (waitUntil) waitUntil(job); else await job;
     return json({ ok: true });
   }
   if (!await isAdmin(request, env)) return json({ error: 'Accesso richiesto.' }, 401);

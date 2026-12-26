@@ -27,6 +27,12 @@ function go(view) {
   $$('.view').forEach(section => section.classList.toggle('active', section.id === `view-${view}`));
   $$('.nav-item').forEach(button => button.classList.toggle('active', button.dataset.view === view));
   $('#crumb-title').textContent = { overview:'Panoramica', inventory:'Annunci auto', site:'Contenuti sito', assistant:'Studio AI' }[view];
+  if (view.startsWith('g-')) {
+    const name = view.slice(2);
+    $('#view-manage').classList.add('active');
+    $('#manage-frame').src = `/gestione.html?embed=${Date.now()}#${name}`;
+    $('#crumb-title').textContent = { richieste:'Richieste', costi:'Costi e guadagni', seo:'SEO', aspetto:'Aspetto', backup:'Backup' }[name];
+  }
   $('#sidebar').classList.remove('open');
   if (view === 'site') renderSitePreview();
   if (view === 'inventory') renderInventory();
@@ -344,3 +350,20 @@ $('#csv-file').addEventListener('change', async event => {
   finally { event.target.value = ''; }
 });
 showAiMode();
+
+// dopo un salvataggio nel riquadro, ricarica i contenuti per non sovrascriverli
+addEventListener('message', e => { if (e.origin === location.origin && e.data === 'settings-saved') loadAll(); });
+
+// numero di richieste nuove accanto alla voce del menu
+async function leadBadge() {
+  if (document.hidden || $('#admin-app').hidden) return;
+  const r = await fetch('/api/lead', { cache: 'no-store' }).catch(() => null);
+  if (!r?.ok) return;
+  const n = (await r.json()).filter(l => (l.status || 'nuova') === 'nuova').length;
+  const item = $('[data-view="g-richieste"]');
+  let badge = item.querySelector('.nav-count');
+  if (!badge) { badge = document.createElement('span'); badge.className = 'nav-count'; item.append(badge); }
+  badge.textContent = n;
+}
+setInterval(leadBadge, 8000);
+setTimeout(leadBadge, 1500);

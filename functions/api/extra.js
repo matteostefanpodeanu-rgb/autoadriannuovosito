@@ -16,7 +16,9 @@ export async function lead({ request, env, waitUntil }) {
   if (request.method === 'POST') {
     const i = await request.json().catch(() => ({}));
     if (i.website) return json({ ok: true });
-    const phone = clean(i.phone, 30), email = clean(i.email, 120), pref = ['email', 'whatsapp', 'entrambi'].includes(i.pref) ? i.pref : 'entrambi';
+    const phone = clean(i.phone, 30), email = clean(i.email, 120), asked = ['email', 'whatsapp', 'entrambi'].includes(i.pref) ? i.pref : 'entrambi';
+    // con “Entrambi” basta un recapito: la preferenza segue quello inserito
+    const pref = asked !== 'entrambi' ? asked : !phone && email ? 'email' : !email && phone ? 'whatsapp' : 'entrambi';
     const contact = [phone, email].filter(Boolean).join(' / ');
     if (pref !== 'whatsapp' && !isEmail(email)) return json({ error: 'Inserisci un’email valida.' }, 400);
     if (pref !== 'email' && phone.replace(/\D/g, '').length < 6) return json({ error: 'Inserisci il numero di telefono.' }, 400);

@@ -75,7 +75,7 @@ fetch('/api/settings').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(s 
     document.querySelector('.contact-copy > p')?.after(band);
     extra.querySelector('button').onclick = async () => {
       const car = document.getElementById('contact-car');
-      const r = await fetch('/api/lead', {method:'POST', body:JSON.stringify({type:q('type').value, phone:q('phone').value, email:q('email').value, pref:extra.querySelector('[name=pref]:checked').value, website:q('x_trap').value, privacy:q('privacy').checked, name:document.getElementById('contact-name').value, car:car.value ? car.selectedOptions[0].textContent : '', message:[...(sell.hidden ? [] : [...sell.querySelectorAll('input')].filter(i => i.value).map(i => i.dataset.s + ': ' + i.value)), document.getElementById('contact-message').value].filter(Boolean).join(', ')})}).catch(() => null);
+      const r = await fetch('/api/lead', {method:'POST', keepalive:true, body:JSON.stringify({type:q('type').value, phone:q('phone').value, email:q('email').value, pref:extra.querySelector('[name=pref]:checked').value, privacy:q('privacy').checked, name:document.getElementById('contact-name').value, car:car.value ? car.selectedOptions[0].textContent : '', message:[...(sell.hidden ? [] : [...sell.querySelectorAll('input')].filter(i => i.value).map(i => i.dataset.s + ': ' + i.value)), document.getElementById('contact-message').value].filter(Boolean).join(', ')})}).catch(() => null);
       out.textContent = r?.ok ? 'Richiesta inviata, ti ricontattiamo.' : (await r?.json().catch(() => null))?.error || 'Invio non riuscito, riprova.';
       if (r?.ok) { window.gtag?.('event', 'generate_lead'); window.fbq?.('track', 'Lead'); }
     };
@@ -84,9 +84,16 @@ fetch('/api/settings').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(s 
     const href = e.target.closest('a')?.getAttribute('href') || '';
     if (/^(tel:|mailto:)/.test(href)) { window.gtag?.('event', 'contact', {method: href.split(':')[0]}); window.fbq?.('track', 'Contact'); }
   });
-  form?.addEventListener('submit', () => { const v = n => form.querySelector('[name=' + n + ']');
-    if ((v('phone')?.value.trim() || v('email')?.value.trim()) && v('privacy').checked) form.querySelector('.extra > button').click();
-    window.gtag?.('event', 'contact', {method:'whatsapp'}); window.fbq?.('track', 'Contact'); });
+  form?.addEventListener('submit', () => { window.gtag?.('event', 'contact', {method:'whatsapp'}); window.fbq?.('track', 'Contact'); });
+  // anche WhatsApp e il tasto Invio devono registrare la richiesta nel pannello
+  document.addEventListener('submit', e => {
+    if (e.target !== form || !form) return;
+    const v = n => form.querySelector('[name=' + n + ']'), asked = form.querySelector('[name=pref]:checked').value;
+    const pref = asked !== 'entrambi' ? asked : !v('phone').value.trim() && v('email').value ? 'email' : !v('email').value && v('phone').value.trim() ? 'whatsapp' : 'entrambi';
+    const missing = (pref !== 'whatsapp' && !v('email').value.includes('@')) ? 'Inserisci la tua email.' : (pref !== 'email' && v('phone').value.replace(/\D/g, '').length < 6) ? 'Inserisci il tuo telefono.' : !v('privacy').checked ? 'Spunta l’informativa privacy.' : '';
+    if (missing) { e.preventDefault(); e.stopPropagation(); const out = form.querySelector('.extra [role=status]'); out.textContent = missing; out.scrollIntoView({block:'center', behavior:'smooth'}); return; }
+    form.querySelector('.extra > button').click();
+  }, true);
   const foot = document.querySelector('footer');
   if (foot) {
     const line = document.createElement('div'); line.className = 'legal-line';
